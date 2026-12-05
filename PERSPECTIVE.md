@@ -10,16 +10,19 @@
 
 Von Simmons with Gemini · December 5, 2026 · follows the survey [*When the World Breaks*](https://corellialab.github.io/mode_switch_g/survey/confusion_loop_survey.pdf)[1] and [*Five Fields in 2D*](https://corellialab.github.io/five_fields/)[2] · [code](https://github.com/CorelliaLab/mode_switch_g) · [questions: open an issue](https://github.com/CorelliaLab/mode_switch_g/issues)
 
-**Status:** 2 of 3 stages evaluated · Stage 1 partial pass · Stage 2 kill on return intake (+0.80/min overall)
+**Status:** 3 of 3 stages evaluated · Stop rule reached (Stage 1 partial pass · Stage 2 & 3 kills on return window; active probing cleared Kill 2 twice)
 
-**IN SHORT.** Our previous project (*Five Fields in 2D*) found that classic online learning already works well, and that remembering past situations would pay hugely if an agent knew which situation it was in—yet every passive memory bank failed because the cost landed right after a change, while exploiting old habits hid the change elsewhere. Our follow-up survey (*When the World Breaks*) reviewed 61 sources across control, robotics, reinforcement learning, neuroscience, and dynamical systems, and pinpointed one clean under-tested gap: combining an accumulated confusion detector (change-point detection), confusion-triggered active probing (dual control), and non-destructive model archiving and recall, tested without environment resets against both a fast single learner and a simpler drop-and-relearn resetter. Here we pre-register and run three bounded 2D stages with live simulations and 30 held-out seeds each. Every section below can be read on its own; use the ☰ menu (top right) to jump, and the ▶ entries to go straight to a simulation.
+**IN SHORT.** Our previous project (*Five Fields in 2D*) found that classic online learning already works well, and that remembering past situations would pay hugely if an agent knew which situation it was in—yet every passive memory bank failed because the cost landed right after a change, while exploiting old habits hid the change elsewhere. Our follow-up survey (*When the World Breaks*) reviewed 61 sources across control, robotics, reinforcement learning, neuroscience, and dynamical systems, and pinpointed one under-tested loop: accumulate prediction error until confusion crosses a threshold (change-point detection), trigger an active exploratory probe with high plasticity (dual control), and archive or recall models without erasing old ones. We pre-registered and ran three bounded 2D stages on 30 held-out seeds each, testing that loop against both a fair fast single learner and a simpler drop-and-relearn resetter. **The outcome:** symmetric CUSUM fixed standard CUSUM's variance-drop blind spot (Stage 1 partial pass), and active probing beat passive memory banks in both closed-loop worlds (clearing Kill 2 twice)—yet the full five-step archive loop failed its primary return-window bar in both Stage 2 and Stage 3, triggering our pre-registered stop rule. In low-dimensional 2D worlds, continuous online adaptation (and even simple drop-and-relearn) beats discrete mode switching because detection delay, physical probe kicks, and the gust-vs-shift dilemma outweigh recall savings—even though low-plasticity exploitation still delivered real secondary wins in foraging overall intake (+0.80/min) and rock collisions (8× fewer). Every section below can be read on its own; use the ☰ menu (top right) to jump, and the ▶ entries to go straight to a simulation.
 
 **Key takeaways**
 
-- **Pre-registration committed before any simulation code.** Every world, competitor arm, tuning grid, measure, and pass/kill rule below is written down and merged before tuning or evaluation runs.
-- **Results pending.** Takeaways will be updated as each of the three stages freezes and evaluates on 30 held-out seeds.
+- **Active probing beat passive memory banks in both closed-loop worlds.** Triggering deliberate exploratory actions cleared Kill 2 in both foraging ([Stage 2](https://corellialab.github.io/mode_switch_g/#stage2): +1.35 food/min over `Passive-bank`) and continuous dynamics with actuator flips ([Stage 3](https://corellialab.github.io/mode_switch_g/#stage3): −0.139 Return cost and 2.99 s vs. 5.94 s flip recovery).
+- **The full five-step archive loop failed its primary return-window test twice (stop rule reached).** In both [Stage 2](https://corellialab.github.io/mode_switch_g/#stage2) and [Stage 3](https://corellialab.github.io/mode_switch_g/#stage3), `Full-loop` triggered Kill 1 (failed to beat `Single-fast`) and Kill 3 (failed to beat `Reset-only`) on the primary return metric, so we stop here rather than bolting on extra layers.
+- **A fair continuous indirect adaptive baseline is hard to beat—even through actuator-polarity flips.** While *Five Fields*'s fixed-sign Stage 6 controller completely broke on *B = −I* flips (59.3 s recovery), a fair online indirect adaptive controller (`Single-fast`) recovered in 1.81 s and beat every discrete mode-switcher by nearly 2× ([Stage 3](https://corellialab.github.io/mode_switch_g/#stage3)).
+- **Symmetric CUSUM fixed variance-drop blindness, yet gusts still squeeze discrete thresholds.** Ahad et al.'s symmetric KL-stabilized CUSUM with a median+MAD window crushed standard CUSUM in isolation ([Stage 1](https://corellialab.github.io/mode_switch_g/#stage1): F1 0.763 vs. 0.142; 94.7% vs. 0% high-to-low variance recall), but in closed-loop [Stage 3](https://corellialab.github.io/mode_switch_g/#stage3), 0.6 s gusts forced a sharp trade-off between gust false alarms (Kill 4 triggered) and missed mild wind shifts.
+- **Real secondary strengths—and one surprise from dynamical systems.** Low-plasticity exploitation lifted overall foraging intake (+0.80/min) and cut starvation (−2.8 pts) in [Stage 2](https://corellialab.github.io/mode_switch_g/#stage2) and cut rock collisions 8× in [Stage 3](https://corellialab.github.io/mode_switch_g/#stage3); meanwhile, an exploratory chaotic destabilization burst matched engineered orthogonal test pulses ([Stage 3](https://corellialab.github.io/mode_switch_g/#stage3)).
 
-*The full discussion will appear in [What we learned](https://corellialab.github.io/mode_switch_g/#learned), near the end of the page.*
+*Full plain-language discussion in [What we learned](https://corellialab.github.io/mode_switch_g/#learned), near the end of the page.*
 
 ## The design at a glance
 
@@ -44,13 +47,13 @@ One picture of the five-step confusion-driven loop tested on this page, drawn in
 
 **Where the idea stands (December 5, 2026)**
 
-**2 of 3 stages evaluated on 30 held-out seeds.** Stage 1 (symmetric CUSUM calibration) beat every baseline cleanly by +0.62 F1 while falling slightly short of its strict 0.85 F1 bar. Stage 2 (action-masked foraging) triggered pre-registered **Kill 1 & Kill 3** on primary first-minute Return intake, yet cleared **Kill 2** (active probing beat passive recall by +1.35/min) and **Kill 4** (steady-state intake rose +1.53/min) and beat all three non-oracle baselines on overall food/min and starvation.
+**3 of 3 stages evaluated on 30 held-out seeds · Stop rule reached.** Two ingredients genuinely worked—symmetric CUSUM caught bidirectional shifts in isolation ([Stage 1](https://corellialab.github.io/mode_switch_g/#stage1)), and triggered active probing beat passive model banks in both closed-loop worlds (clearing Kill 2 twice)—but the full five-step discrete mode-switching + archive loop triggered **Kill 1** and **Kill 3** on its primary return metric in both [Stage 2](https://corellialab.github.io/mode_switch_g/#stage2) and [Stage 3](https://corellialab.github.io/mode_switch_g/#stage3). Per our pre-registered stop rule, we stop here and report the boundaries plainly.
 
 | Stage | Question | Answer |
 | --- | --- | --- |
 | [1](https://corellialab.github.io/mode_switch_g/#stage1) | Can symmetric CUSUM catch mean + variance shifts fast while ignoring brief gusts? | **Partial pass** (beats all baselines by +0.62 F1, 95% high-to-low recall, 0.08 gust FA/1k; below strict 0.85 F1 bar at 0.763). |
-| [2](https://corellialab.github.io/mode_switch_g/#stage2) | In action-masked foraging with blights, does the 5-step loop beat single-fast, reset-only, and passive-bank? | **Kill on Return intake (Kill 1 & 3)**: tied Single-fast (12.42 vs. 12.45/min) and Reset-only (12.30), beat Passive-bank (+1.35/min); won secondary overall (15.71 vs. 14.91/min), steady (+1.53/min), and starvation (−2.8 pts). |
-| [3](https://corellialab.github.io/mode_switch_g/#stage3) | In continuous tracking with wind, rocks, gusts, and actuator flips, does the 5-step loop beat a fair indirect learner, reset-only, and passive-bank? | Pending (pre-registered) |
+| [2](https://corellialab.github.io/mode_switch_g/#stage2) | In action-masked foraging with blights, does the 5-step loop beat single-fast, reset-only, and passive-bank? | **Kill on Return intake (Kill 1 & 3)**: tied Single-fast (12.42 vs. 12.45/min) and Reset-only (12.30), beat Passive-bank (+1.35/min, Kill 2 cleared); won secondary overall (15.71 vs. 14.91/min), steady (+1.53/min, Kill 4 cleared), and starvation (−2.8 pts). |
+| [3](https://corellialab.github.io/mode_switch_g/#stage3) | In continuous tracking with wind, rocks, gusts, and actuator flips, does the 5-step loop beat a fair indirect learner, reset-only, and passive-bank? | **Kill (Kill 1, 3, & 4; Kill 2 cleared)**: fair indirect Single-fast (0.190 Return cost, 1.81 s flip recovery) and Reset-only (0.251) both beat Full-loop (0.354), which beat Passive-bank (0.493, −0.139) and Stage6-fixed-sign (1.098) and cut rock collisions 8×. Exploratory Chaotic-probe (0.330) matched orthogonal probing. |
 
 ## The idea being tested
 
@@ -185,17 +188,21 @@ This directly picks up where *Five Fields* Stage 5 stopped[2]. There, an oracle 
 
 **In one paragraph**
 
-**Question:** When a continuous 2D controller faces recurring wind, rocks (with a bump sensor), brief gusts, and an actuator-polarity flip that destroys the old control orbit, does the 5-step confusion loop beat a fair indirect adaptive learner, drop-and-relearn, and a passive bank? **Answer:** pending (pre-registered before code).
+**Question:** When a continuous 2D controller faces recurring wind, rocks (with a bump sensor), brief gusts, and an actuator-polarity flip that destroys the old control orbit, does the 5-step confusion loop beat a fair indirect adaptive learner, drop-and-relearn, and a passive bank? **Answer: Pre-registered Kill (Kill 1, Kill 3, and Kill 4 triggered; Kill 2 cleared).** On 30 held-out seeds, the fair online indirect adaptive baseline (`Single-fast`) smoothly identified actuator sign flips in 1.81 s without any discrete mode switch, reaching 0.190 Return cost and 0.106 overall cost—decisively beating `Full-loop` (0.354 Return, 0.214 overall; paired diff −0.164 [−0.208, −0.121]) and `Reset-only` (0.251 Return, 0.184 overall). Meanwhile, `Stage6-fixed-sign` completely broke on flips (59.3 s recovery, 1.098 Return cost), active probing beat `Passive-bank` cleanly (−0.139 Return cost [+0.090, +0.189], 2.99 s vs. 5.94 s flip recovery, clearing Kill 2), and an exploratory chaotic destabilization burst matched structured orthogonal test pulses (0.330 vs. 0.354).
 
 This extends *Five Fields* Stage 6[2] to test the dynamical-systems intuition directly. In Stage 6, one fast plastic model with a bump sensor handled wind and rocks together because both shared the same actuator sign. Here we add a third recurring regime—an **actuator-polarity flip** (*B = −I*)—where the old orbit is genuinely blasted apart and pushing in the old direction drives the agent away from the target. To avoid beating a strawman, `Single-fast` is upgraded to a fair online indirect adaptive controller that estimates both the spatial wind/rock map and the 2×2 actuator matrix online.
 
-Live Sim 3 (coupled dynamics mode-switching loop) will be added in branch
+> **Live simulation** (runs on the page, not in this file): [open it](https://corellialab.github.io/mode_switch_g/#sim-dynamics-loop). Source: [`site/sims/dynamics_loop.js`](https://github.com/CorelliaLab/mode_switch_g/blob/main/site/sims/dynamics_loop.js), [`site/sims/dynamics_loop_model.js`](https://github.com/CorelliaLab/mode_switch_g/blob/main/site/sims/dynamics_loop_model.js).
 
-perspective/stage3
+**Sim 3. Coupled 2D tracking with wind, rocks, gusts, and actuator-polarity flips.** Left: arena with circular target track (*R*=0.6), outer soft wall (*R*=2.0), spatial wind arrows, three rocks, and enabled agents with trails and dashed *PROBE* halos during 0.35 s identification bursts. Right: 2 s rolling tracking cost with shaded regime bands (top) and `Full-loop`'s symmetric CUSUM confusion meter *S_t* against dashed threshold *h* (bottom).
 
-.
+**Things to try**
 
-**▸ Stage 3 details: what was written down in advance**
+1. **Enable *Stage6-fixed-sign* and click "Flip actuators now".** The old fixed-sign controller gets flung straight out to the dashed arena wall (*B = −I* turns negative feedback into positive feedback), while `Full-loop` and `Reset-only` flash a 0.35 s dashed probe halo, identify *B̂ ≈ −I*, and snap back onto the circle—and `Single-fast` smoothly adapts *B̂* online in ~2 s without probing.
+2. **Enable *Passive-bank* and *Chaotic-probe*, then toggle between regimes.** Watch `Passive-bank` struggle to recover from flips (~6 s) with almost no archive recalls, while `Chaotic-probe`'s irregular destabilization burst identifies *B̂* and recalls archived models almost identically to `Full-loop`'s structured orthogonal pulses.
+3. **Slide *confusion h* between 18 and 70 with gusts on.** At *h*=18, `Full-loop` catches every shift quickly but gets kicked off the circle by random 0.6 s gusts (look at the spikes in the bottom meter); at *h*=45–70, gusts stay quiet but mild wind↔rocks transitions can slip under threshold.
+
+**▸ Stage 3 details: what was written down in advance (and tuning-seed notes)**
 
 **World.** Point mass tracking a circle (R=0.6, ω=0.8, dt=0.008 s), 16 randomly ordered periods of 40–80 s drawn without repeats from three recurring regimes: **Wind** (normal actuators B=+I + spatial wind + random 0.6 s gusts every ~4 s), **Rocks** (normal actuators B=+I + 3 rocks + bump sensor), and **Flipped** (inverted actuators B=−I + mild spatial wind + gusts). Cost matches *Five Fields* Stage 6: distance to target plus 0.5 while touching a rock. Position and velocity are measured with Gaussian sensor noise.
 
@@ -209,6 +216,8 @@ perspective/stage3
 - **Oracle:** told the true regime (Wind, Rocks, Flipped) at every step; dedicated (*B_k, w_k*) model per regime (upper bound).
 - **Chaotic-probe (exploratory, not pre-registered):** identical to `Full-loop` using its frozen threshold, replacing the structured orthogonal test pulses with a chaotic logistic/Duffing destabilization burst (inspired by Shim & Husbands[12] and Steingrube et al.[11]).
 
+***Design refinements on tuning seeds (101–110) before freezing:** six implementation issues surfaced on tuning seeds and were resolved before touching seeds 1–30. (1) Adding a physical soft arena wall (*R*=2.0, hard safety clamp 2.35) kept unstable fixed-sign controllers finite without NaNs. (2) Replacing an initial lagged 2nd-order filter + unconstrained 2×2 RLS (which blew up during gusts) with a zero-phase matched exponential state-variable filter (α_f=0.08) and Huber-guarded normalized projection LMS (γ_B=1−λ) made `Single-fast` a genuinely strong indirect baseline. (3) Restricting the bump-driven rock-avoidance field *A* to localized RBFs (excluding the global bias weight) prevented rock bumps from pushing the agent off the whole circle. (4) Matching fast-learning consolidation time (8.0 s) to one full orbital lap (2π/ω=7.85 s) with Γ_w=24 prevented half-learned wind fields from firing false alarms on the far side of the circle. (5) Fixing the zero-centered CUSUM baseline noise scale (σ_0=0.38) prevented random gusts during the 0.5 s warmup from poisoning *v*_0 and triggering endless variance-drop alarms. (6) Deduplicating archived models and scoring the archive directly on probe-identified (*B̂*, *ŵ*) (rather than raw ±8.5 probe residuals where tiny *B̂* noise was amplified 8.5×) restored clean archive recalls. Code and tuned knobs (λ∈{0.85, 0.91, 0.955, 0.985}; *h*∈{18, 30, 45, 70}) were frozen in commit `050e453` before running seeds 1–30.*
+
 **Measures.** Primary: **Return cost** (mean cost over the first 15 s after switching into a previously seen regime). Secondary: overall lifetime cost, rock-touching fraction, flip-recovery time (s until error < 0.2), steady-state Wind+gust cost (last 15 s of Wind periods), and false-alarm switches during gusts. Tuning objective: overall lifetime cost on seeds 101–110.
 
 **Whiff (pass), pre-registered**
@@ -219,13 +228,69 @@ perspective/stage3
 
 **Kill 1 (Loop unnecessary):** `Full-loop` fails to beat `Single-fast` on Return cost. **Kill 2 (Active probing unnecessary):** `Passive-bank` matches or beats `Full-loop` on Return cost. **Kill 3 (Archive unnecessary — drop-and-relearn wins):** `Reset-only` matches or beats `Full-loop` on Return cost. **Kill 4 (Gust fragility):** false-alarm switches during gusts worsen `Full-loop`'s steady-state Wind+gust cost relative to `Single-fast` (95% CI excluding zero).
 
+**▸ Stage 3 results: the numbers**
+
+*Code frozen in commit `050e453` ("Stage 3: coupled dynamics model, sim, and tuning on seeds 101-110; frozen before evaluation seeds"). Runner: `tools/stage3.js`; raw numbers in `site/data/stage3.json`. Mean over 30 fresh seeds (1–30) with 95% t-intervals. Edge-of-grid note: `Single-fast` (λ=0.85, lower edge—flat with 0.92), `Full-loop` (*h*=18, lower edge), and `Passive-bank` (*h*=70, upper edge) picked grid edges; `Reset-only` (*h*=45) picked an interior value.*
+
+| Arm (tuned knob) | Return cost (↓) | Overall cost (↓) | Wind+gust steady (↓) | Rock touch | Flip recovery (s) | Alarms / Recalls | Gust FA |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Stage6-fixed-sign (ref.) | 1.098 [0.991, 1.206] | 0.842 [0.767, 0.917] | 0.026 [0.024, 0.027] | 2.09% | 59.3 [56.9, 61.7] | 0 / 0 | 0.0 |
+| **Single-fast (λ=0.85)** | **0.190** [0.171, 0.208] | **0.106** [0.100, 0.112] | **0.021** [0.018, 0.024] | 1.31% | **1.81** [1.53, 2.09] | 0 / 0 | 0.0 |
+| Reset-only (*h*=45) | 0.251 [0.240, 0.263] | 0.184 [0.175, 0.193] | 0.124 [0.107, 0.142] | **0.16%** | 2.07 [2.00, 2.15] | 12.9 / 0.0 | 1.8 |
+| Passive-bank (*h*=70) | 0.493 [0.466, 0.521] | 0.391 [0.369, 0.413] | 0.128 [0.109, 0.148] | **0.16%** | 5.94 [5.84, 6.04] | 25.7 / 0.6 | 7.9 |
+| Full-loop (*h*=18) | 0.354 [0.317, 0.391] | 0.214 [0.195, 0.234] | 0.080 [0.066, 0.094] | **0.16%** | 2.99 [2.47, 3.51] | 44.5 / 18.0 | 25.5 |
+| Oracle (λ=0.85) | 0.054 [0.049, 0.059] | 0.056 [0.052, 0.059] | 0.009 [0.008, 0.009] | 0.25% | 0.04 [0.02, 0.05] | 0 / 0 | 0.0 |
+| *Chaotic-probe (expl., h=18)* | *0.330* [0.305, 0.356] | *0.210* [0.196, 0.223] | *0.077* [0.064, 0.091] | *0.15%* | *2.60* [2.25, 2.96] | *41.0 / 13.6* | *21.8* |
+
+**Stage 3 verdict: Kill 1, Kill 3, and Kill 4 triggered (Kill 2 cleared)**
+
+**Pre-registered primary outcome:** `Oracle` (0.054) still holds a real Return-cost edge over `Single-fast` (0.190; gap **+0.136** [+0.118, +0.154]). Yet `Single-fast` beat `Full-loop` cleanly on Return cost (`Single-fast − Full-loop` = **−0.164** [−0.208, −0.121]; **Kill 1 triggered**, gapFrac −1.21) and overall cost (0.106 vs. 0.214), and `Reset-only` also beat `Full-loop` on Return cost (`Reset-only − Full-loop` = **−0.103** [−0.141, −0.064]; **Kill 3 triggered**). False-alarm probe kicks during gusts also worsened `Full-loop`'s Wind+gust steady-state cost by **+0.059** [+0.044, +0.073] relative to `Single-fast` (**Kill 4 triggered**).  
+ **What still held up:** **Kill 2 was cleared cleanly**—active probing beat `Passive-bank` by **+0.139** Return cost [+0.090, +0.189], cut flip recovery in half (2.99 s vs. 5.94 s), and lifted archive recalls 29× (18.0 vs. 0.6). And on a secondary safety metric, low-plasticity / archived rock maps cut rock-touching time **8×** relative to `Single-fast` (0.16% vs. 1.31%) because `Single-fast`'s fast continuous forgetting erases rock detours whenever the agent leaves the rocks regime.
+
+**Exploratory comparator (not pre-registered): Chaotic-probe vs. orthogonal test pulses**
+
+Replacing `Full-loop`'s engineered four-leg orthogonal pulses (+x, −x, +y, −y) with a coupled chaotic logistic burst (`Chaotic-probe`, inspired by Shim & Husbands[12] and Steingrube et al.[11]) performed statistically identically on Return cost (`Chaotic − Full-loop` = **−0.024** [−0.071, +0.023], CI includes zero), overall cost (0.210 vs. 0.214), and flip recovery (2.60 s vs. 2.99 s), while still losing cleanly to continuous `Single-fast` (**−0.141** [−0.167, −0.114]). Takeaway: chaotic destabilization genuinely supplies enough excitation to identify *B* and match stored models—the bottleneck in World B was discrete mode-switching itself, not the shape of the probe waveform.
+
 ## What we learned
 
-*Pending: this section will be written after Stages 1–3 complete on the 30 held-out evaluation seeds.*
+*This is a plain-language discussion of what three bounded 2D stages showed—not a final verdict on physical robots or high-dimensional systems.*
+
+### What we set out to test
+
+*Five Fields in 2D*[2] left a sharp puzzle: remembering past worlds would pay hugely if an agent knew which world it was in, yet every passive memory bank failed because old habits hid changes until the crucial post-change window had passed. Our companion survey[1] synthesized a five-step confusion-driven loop—exploit with low plasticity, accumulate prediction error until confusion crosses a threshold, switch into active probing with high plasticity, archive the old model without erasing it, and settle or recall when an old world returns—and asked whether every piece earns its keep without resets against both a fair fast single learner and a simpler drop-and-relearn resetter.
+
+### What held up
+
+- **Symmetric CUSUM fixes variance-drop blindness.** In [Stage 1](https://corellialab.github.io/mode_switch_g/#stage1), Ahad et al.'s[3] symmetric KL-stabilized CUSUM paired with a robust median+MAD causal window beat every baseline by +0.62 F1, caught 94.7% of high-to-low variance shifts where every baseline scored 0%, and cut gust false alarms 12× (0.08 vs. 1.05 per 1,000 steps).
+- **Active probing beat passive model banks in every closed-loop test.** Kill 2 was cleared cleanly in both [Stage 2](https://corellialab.github.io/mode_switch_g/#stage2) (+1.35 food/min over `Passive-bank`) and [Stage 3](https://corellialab.github.io/mode_switch_g/#stage3) (−0.139 Return cost, 2.99 s vs. 5.94 s flip recovery, 18.0 vs. 0.6 recalls). Looking on purpose genuinely solves the action-masking bottleneck that broke passive banks in *Five Fields*.
+- **Low-plasticity exploitation has real value of its own.** Keeping plasticity low once a model is consolidated prevented random misses and 15 s blights from knocking the forager off the rich corner in [Stage 2](https://corellialab.github.io/mode_switch_g/#stage2) (yielding the best non-oracle overall intake at 15.71/min, best steady-state intake at 18.92/min, and −2.8 percentage points less starvation), and kept rock collisions 8× lower than continuously forgetting `Single-fast` in [Stage 3](https://corellialab.github.io/mode_switch_g/#stage3) (0.16% vs. 1.31%).
+- **Chaotic destabilization works as an excitation probe.** In our exploratory [Stage 3](https://corellialab.github.io/mode_switch_g/#stage3) comparison, a simple chaotic logistic burst matched engineered orthogonal test pulses statistically on Return cost (0.330 vs. 0.354), overall cost, and flip recovery—supporting the dynamical-systems intuition of Shim & Husbands[12] and Steingrube et al.[11] as an identification mechanism.
+
+### What did not hold up
+
+- **The full five-step archive loop failed its primary return-window bar in both worlds.** `Full-loop` triggered Kill 1 (failed to beat `Single-fast`) and Kill 3 (failed to beat `Reset-only`) in both [Stage 2](https://corellialab.github.io/mode_switch_g/#stage2) and [Stage 3](https://corellialab.github.io/mode_switch_g/#stage3).
+- **Fair continuous indirect adaptation beat discrete mode switching even on actuator-polarity flips.** Had we compared only against *Five Fields*'s fixed-sign Stage 6 controller (1.098 Return cost, 59.3 s flip recovery), `Full-loop` (0.354) would have looked like a 3× triumph. Upgrading `Single-fast` to a legitimate online indirect adaptive controller (Huber-guarded normalized LMS on *B̂* + RBFs) flipped the verdict completely: `Single-fast` recovered from *B = −I* flips in 1.81 s and beat every discrete switcher by nearly 2× (0.190 Return, 0.106 overall).
+- **Gusts and mild regime shifts squeezed the discrete alarm threshold in Stage 3 (Kill 4).** When 0.6 s gusts are stronger than mild spatial wind shifts, a low threshold (*h*=18) fires 25.5 gust false alarms—each kicking the agent off the circle for 0.35 s—while a higher threshold (*h*=45–70) misses mild wind↔rocks transitions and leaves a low-plasticity model misaligned.
+
+### Why it turned out this way
+
+Two structural facts explain both kills cleanly. First, **relearning was too cheap in 2D to pay back detection delay and probe cost.** In a 4-corner foraging world, sweeping all corners from scratch takes 2–3 visits; waiting 4–5 visits for CUSUM to clear a blight-proof threshold plus walking between corners eats ~20 s of the 60 s return window, erasing the archive's head start over both `Single-fast` and `Reset-only`. In 2D circular tracking, continuous NLMS learns a 2×2 actuator sign flip in ~2 s and RBF wind in ~8 s, without ever pausing to run an open-loop kick. Second, **a hard binary switch is brittle when transient shocks exceed mild persistent shifts.** Smooth continuous plasticity bends with a 0.6 s gust and rebounds automatically, whereas a hard mode switch either over-reacts to gusts or under-reacts to gentle regime changes.
+
+### What this suggests
+
+Rather than treating confusion-driven mode switching as a universal upgrade over adaptive control, these experiments pinpoint the exact **boundary conditions** where discrete mode switching and non-destructive archives could earn their complexity: (1) worlds where **relearning from scratch is genuinely slow or unsafe** (high-dimensional kinematics, expensive hardware trials, or dangerous collisions—hinted at already by the 8× reduction in rock touches in Stage 3); (2) regime shifts that **continuous local adaptation cannot smoothly cross** (non-convex policy topologies, broken limbs requiring a new gait, or discrete contact modes, unlike a linear 2×2 polarity flip); and (3) **soft, continuous excitation** (gradually dialing up dither and plasticity with accumulated surprise, akin to locus coeruleus tonic gain[7]) instead of a binary open-loop probe kick.
+
+### How far to trust this
+
+Every number on this page comes from 30 held-out seeds run once after a frozen commit, with pre-registered kill rules and fair baselines—so the verdicts are trustworthy *for these two 2D worlds*. They do not prove that archives or mode switching cannot pay in harder, higher-dimensional, or slower-to-relearn tasks, nor do they test physical robot hardware. Three tuned arms also landed on edges of their 4-value grids (`Single-fast` and `Passive-bank` in Stage 2; `Single-fast`, `Full-loop`, and `Passive-bank` in Stage 3), which is reported transparently in each results table.
 
 ## What would come next
 
-Pending the outcomes of Stages 1–3. Stop rule: if both Stage 2 and Stage 3 trigger Kill 1, or if both collapse cleanly to `Reset-only` (Kill 3), we stop and report that verdict plainly rather than adding extra layers.
+***Status: stop rule reached — none of the questions below have been run or approved.** Both Stage 2 and Stage 3 triggered Kill 1 and Kill 3 on their pre-registered primary metrics, so we stop this line of 2D experiments here rather than adding extra layers.*
+
+1. **Soft surprise-modulated plasticity instead of a hard binary switch.** Can scaling learning rate and mild dither *continuously* with accumulated confusion *S_t* capture both Stage 2's steady-state stability and Stage 3's fast flip recovery without the gust-kick penalty of a discrete threshold?
+2. **A world where relearning from scratch is genuinely slow or non-convex.** In a higher-dimensional task (e.g., multi-joint locomotion with a locked or inverted joint, or a 16-site / graph navigation world where re-exploration takes minutes rather than 2 visits), does the archive finally beat both continuous adaptation and `Reset-only`?
+3. **Safety-constrained tasks where collisions are unacceptable.** Stage 3 showed an 8× drop in rock collisions (0.16% vs. 1.31%) because frozen specialist maps did not forget obstacle locations during wind periods. When obstacle contact carries severe cost rather than +0.5, does non-destructive memory pay on its own even without faster tracking?
 
 ## References
 

@@ -1,0 +1,463 @@
+{
+  "generated": "2026-12-05",
+  "tuning": {
+    "generated": "2026-12-05",
+    "single_fast": {
+      "param": "rlsLam",
+      "best": 0.85,
+      "grid": [
+        {
+          "rlsLam": 0.85,
+          "overallCost": 0.1047,
+          "returnCost": 0.2054,
+          "windSteadyCost": 0.0181,
+          "touchFrac": 0.0128,
+          "flipRecSec": 2.1
+        },
+        {
+          "rlsLam": 0.91,
+          "overallCost": 0.1441,
+          "returnCost": 0.3766,
+          "windSteadyCost": 0.0129,
+          "touchFrac": 0.0099,
+          "flipRecSec": 3.51
+        },
+        {
+          "rlsLam": 0.955,
+          "overallCost": 0.2464,
+          "returnCost": 0.7006,
+          "windSteadyCost": 0.0272,
+          "touchFrac": 0.0078,
+          "flipRecSec": 9.96
+        },
+        {
+          "rlsLam": 0.985,
+          "overallCost": 0.4197,
+          "returnCost": 1.3506,
+          "windSteadyCost": 0.0811,
+          "touchFrac": 0.0058,
+          "flipRecSec": 14.45
+        }
+      ]
+    },
+    "reset_only": {
+      "param": "cusumH",
+      "best": 45,
+      "grid": [
+        {
+          "cusumH": 18,
+          "overallCost": 0.1892,
+          "returnCost": 0.3642,
+          "windSteadyCost": 0.0491,
+          "touchFrac": 0.0019,
+          "flipRecSec": 3.44,
+          "alarms": 38.7,
+          "recalls": 0,
+          "gustAlarms": 21.3
+        },
+        {
+          "cusumH": 30,
+          "overallCost": 0.1792,
+          "returnCost": 0.2691,
+          "windSteadyCost": 0.0979,
+          "touchFrac": 0.0019,
+          "flipRecSec": 2.24,
+          "alarms": 20.2,
+          "recalls": 0,
+          "gustAlarms": 6.5
+        },
+        {
+          "cusumH": 45,
+          "overallCost": 0.1769,
+          "returnCost": 0.2535,
+          "windSteadyCost": 0.1318,
+          "touchFrac": 0.0016,
+          "flipRecSec": 2,
+          "alarms": 12.6,
+          "recalls": 0,
+          "gustAlarms": 1.7
+        },
+        {
+          "cusumH": 70,
+          "overallCost": 0.1888,
+          "returnCost": 0.2848,
+          "windSteadyCost": 0.1468,
+          "touchFrac": 0.0016,
+          "flipRecSec": 2.35,
+          "alarms": 10.7,
+          "recalls": 0,
+          "gustAlarms": 0
+        }
+      ]
+    },
+    "passive_bank": {
+      "param": "cusumH",
+      "best": 70,
+      "grid": [
+        {
+          "cusumH": 18,
+          "overallCost": 0.5067,
+          "returnCost": 0.6276,
+          "windSteadyCost": 0.0359,
+          "touchFrac": 0.0019,
+          "flipRecSec": 6.01,
+          "alarms": 57.5,
+          "recalls": 2.8,
+          "gustAlarms": 23.4
+        },
+        {
+          "cusumH": 30,
+          "overallCost": 0.4797,
+          "returnCost": 0.5612,
+          "windSteadyCost": 0.0806,
+          "touchFrac": 0.0017,
+          "flipRecSec": 5.85,
+          "alarms": 41.1,
+          "recalls": 1.1,
+          "gustAlarms": 12.9
+        },
+        {
+          "cusumH": 45,
+          "overallCost": 0.445,
+          "returnCost": 0.5302,
+          "windSteadyCost": 0.1153,
+          "touchFrac": 0.0016,
+          "flipRecSec": 5.67,
+          "alarms": 34.4,
+          "recalls": 1.5,
+          "gustAlarms": 10.9
+        },
+        {
+          "cusumH": 70,
+          "overallCost": 0.399,
+          "returnCost": 0.5045,
+          "windSteadyCost": 0.1278,
+          "touchFrac": 0.0015,
+          "flipRecSec": 5.94,
+          "alarms": 26.9,
+          "recalls": 0.5,
+          "gustAlarms": 7
+        }
+      ]
+    },
+    "full_loop": {
+      "param": "cusumH",
+      "best": 18,
+      "grid": [
+        {
+          "cusumH": 18,
+          "overallCost": 0.1906,
+          "returnCost": 0.3361,
+          "windSteadyCost": 0.078,
+          "touchFrac": 0.0017,
+          "flipRecSec": 2.57,
+          "alarms": 42.8,
+          "recalls": 17.3,
+          "gustAlarms": 25.7
+        },
+        {
+          "cusumH": 30,
+          "overallCost": 0.1951,
+          "returnCost": 0.2825,
+          "windSteadyCost": 0.135,
+          "touchFrac": 0.0014,
+          "flipRecSec": 2.16,
+          "alarms": 19.1,
+          "recalls": 9.6,
+          "gustAlarms": 6.5
+        },
+        {
+          "cusumH": 45,
+          "overallCost": 0.2011,
+          "returnCost": 0.2898,
+          "windSteadyCost": 0.1726,
+          "touchFrac": 0.0009,
+          "flipRecSec": 2.24,
+          "alarms": 12.8,
+          "recalls": 8.1,
+          "gustAlarms": 1.5
+        },
+        {
+          "cusumH": 70,
+          "overallCost": 0.1926,
+          "returnCost": 0.2919,
+          "windSteadyCost": 0.152,
+          "touchFrac": 0.0016,
+          "flipRecSec": 2.37,
+          "alarms": 10.7,
+          "recalls": 1,
+          "gustAlarms": 0
+        }
+      ]
+    }
+  },
+  "summ": {
+    "stage6_fixed": {
+      "overallCost": {
+        "mean": 0.842,
+        "lo": 0.7668,
+        "hi": 0.9171
+      },
+      "returnCost": {
+        "mean": 1.0981,
+        "lo": 0.9905,
+        "hi": 1.2058
+      },
+      "windSteadyCost": {
+        "mean": 0.0255,
+        "lo": 0.0244,
+        "hi": 0.0267
+      },
+      "touchFrac": {
+        "mean": 0.0209,
+        "lo": 0.0195,
+        "hi": 0.0223
+      },
+      "flipRecSec": {
+        "mean": 59.2903,
+        "lo": 56.8555,
+        "hi": 61.725
+      },
+      "alarms": 0,
+      "recalls": 0,
+      "spawns": 0,
+      "gustAlarms": 0
+    },
+    "single_fast": {
+      "overallCost": {
+        "mean": 0.106,
+        "lo": 0.1004,
+        "hi": 0.1116
+      },
+      "returnCost": {
+        "mean": 0.1895,
+        "lo": 0.1713,
+        "hi": 0.2077
+      },
+      "windSteadyCost": {
+        "mean": 0.021,
+        "lo": 0.0181,
+        "hi": 0.0238
+      },
+      "touchFrac": {
+        "mean": 0.0131,
+        "lo": 0.0122,
+        "hi": 0.0141
+      },
+      "flipRecSec": {
+        "mean": 1.8086,
+        "lo": 1.5292,
+        "hi": 2.088
+      },
+      "alarms": 0,
+      "recalls": 0,
+      "spawns": 0,
+      "gustAlarms": 0
+    },
+    "reset_only": {
+      "overallCost": {
+        "mean": 0.1839,
+        "lo": 0.1745,
+        "hi": 0.1934
+      },
+      "returnCost": {
+        "mean": 0.2512,
+        "lo": 0.2398,
+        "hi": 0.2626
+      },
+      "windSteadyCost": {
+        "mean": 0.1244,
+        "lo": 0.1067,
+        "hi": 0.1421
+      },
+      "touchFrac": {
+        "mean": 0.0016,
+        "lo": 0.0014,
+        "hi": 0.0018
+      },
+      "flipRecSec": {
+        "mean": 2.0735,
+        "lo": 1.9963,
+        "hi": 2.1507
+      },
+      "alarms": 12.87,
+      "recalls": 0,
+      "spawns": 12.87,
+      "gustAlarms": 1.83
+    },
+    "passive_bank": {
+      "overallCost": {
+        "mean": 0.3913,
+        "lo": 0.3694,
+        "hi": 0.4133
+      },
+      "returnCost": {
+        "mean": 0.4932,
+        "lo": 0.4658,
+        "hi": 0.5205
+      },
+      "windSteadyCost": {
+        "mean": 0.1282,
+        "lo": 0.1087,
+        "hi": 0.1477
+      },
+      "touchFrac": {
+        "mean": 0.0016,
+        "lo": 0.0014,
+        "hi": 0.0018
+      },
+      "flipRecSec": {
+        "mean": 5.9407,
+        "lo": 5.8403,
+        "hi": 6.0411
+      },
+      "alarms": 25.7,
+      "recalls": 0.63,
+      "spawns": 25.07,
+      "gustAlarms": 7.9
+    },
+    "full_loop": {
+      "overallCost": {
+        "mean": 0.2143,
+        "lo": 0.1945,
+        "hi": 0.2342
+      },
+      "returnCost": {
+        "mean": 0.3539,
+        "lo": 0.3172,
+        "hi": 0.3906
+      },
+      "windSteadyCost": {
+        "mean": 0.0796,
+        "lo": 0.0657,
+        "hi": 0.0936
+      },
+      "touchFrac": {
+        "mean": 0.0016,
+        "lo": 0.0014,
+        "hi": 0.0018
+      },
+      "flipRecSec": {
+        "mean": 2.993,
+        "lo": 2.4739,
+        "hi": 3.5121
+      },
+      "alarms": 44.53,
+      "recalls": 18.03,
+      "spawns": 26.5,
+      "gustAlarms": 25.5
+    },
+    "oracle": {
+      "overallCost": {
+        "mean": 0.0556,
+        "lo": 0.0521,
+        "hi": 0.0592
+      },
+      "returnCost": {
+        "mean": 0.0537,
+        "lo": 0.0487,
+        "hi": 0.0587
+      },
+      "windSteadyCost": {
+        "mean": 0.0088,
+        "lo": 0.0084,
+        "hi": 0.0091
+      },
+      "touchFrac": {
+        "mean": 0.0025,
+        "lo": 0.0024,
+        "hi": 0.0027
+      },
+      "flipRecSec": {
+        "mean": 0.035,
+        "lo": 0.0192,
+        "hi": 0.0508
+      },
+      "alarms": 0,
+      "recalls": 0,
+      "spawns": 0,
+      "gustAlarms": 0
+    },
+    "chaotic_probe": {
+      "overallCost": {
+        "mean": 0.2096,
+        "lo": 0.1964,
+        "hi": 0.2228
+      },
+      "returnCost": {
+        "mean": 0.3301,
+        "lo": 0.3048,
+        "hi": 0.3555
+      },
+      "windSteadyCost": {
+        "mean": 0.0772,
+        "lo": 0.0637,
+        "hi": 0.0907
+      },
+      "touchFrac": {
+        "mean": 0.0015,
+        "lo": 0.0013,
+        "hi": 0.0017
+      },
+      "flipRecSec": {
+        "mean": 2.6035,
+        "lo": 2.25,
+        "hi": 2.9571
+      },
+      "alarms": 40.97,
+      "recalls": 13.63,
+      "spawns": 27.33,
+      "gustAlarms": 21.83
+    }
+  },
+  "paired": {
+    "single_minus_full_ret": {
+      "mean": -0.1644,
+      "lo": -0.2076,
+      "hi": -0.1212
+    },
+    "passive_minus_full_ret": {
+      "mean": 0.1393,
+      "lo": 0.0897,
+      "hi": 0.1889
+    },
+    "reset_minus_full_ret": {
+      "mean": -0.1027,
+      "lo": -0.141,
+      "hi": -0.0644
+    },
+    "single_minus_oracle_ret": {
+      "mean": 0.1358,
+      "lo": 0.1175,
+      "hi": 0.1541
+    },
+    "full_minus_single_steady": {
+      "mean": 0.0587,
+      "lo": 0.044,
+      "hi": 0.0734
+    },
+    "single_minus_full_overall": {
+      "mean": -0.1083,
+      "lo": -0.1284,
+      "hi": -0.0882
+    },
+    "chaotic_minus_full_ret": {
+      "mean": -0.0237,
+      "lo": -0.0706,
+      "hi": 0.0232
+    },
+    "single_minus_chaotic_ret": {
+      "mean": -0.1406,
+      "lo": -0.1674,
+      "hi": -0.1139
+    }
+  },
+  "gapFrac": -1.211,
+  "verdict": {
+    "whiff": false,
+    "kill1": true,
+    "kill2": false,
+    "kill3": true,
+    "kill4": true
+  }
+}
