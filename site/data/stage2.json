@@ -1,0 +1,330 @@
+{
+  "generated": "2026-12-05",
+  "tuning": {
+    "generated": "2026-12-05",
+    "single_fast": {
+      "param": "alpha",
+      "best": 0.6,
+      "grid": [
+        {
+          "alpha": 0.15,
+          "overallPerMin": 14.045,
+          "returnIntake": 10.618,
+          "steadyIntake": 17.66,
+          "starveFrac": 0.2222,
+          "blightAlarms": 0
+        },
+        {
+          "alpha": 0.25,
+          "overallPerMin": 14.283,
+          "returnIntake": 10.865,
+          "steadyIntake": 17.845,
+          "starveFrac": 0.2224,
+          "blightAlarms": 0
+        },
+        {
+          "alpha": 0.4,
+          "overallPerMin": 14.782,
+          "returnIntake": 12.459,
+          "steadyIntake": 17.275,
+          "starveFrac": 0.2105,
+          "blightAlarms": 0
+        },
+        {
+          "alpha": 0.6,
+          "overallPerMin": 14.793,
+          "returnIntake": 11.976,
+          "steadyIntake": 17.56,
+          "starveFrac": 0.1988,
+          "blightAlarms": 0
+        }
+      ]
+    },
+    "reset_only": {
+      "param": "cusumH",
+      "best": 3,
+      "grid": [
+        {
+          "cusumH": 2,
+          "overallPerMin": 15.088,
+          "returnIntake": 13.294,
+          "steadyIntake": 17.05,
+          "starveFrac": 0.1721,
+          "blightAlarms": 7.4
+        },
+        {
+          "cusumH": 3,
+          "overallPerMin": 15.255,
+          "returnIntake": 12.347,
+          "steadyIntake": 18.22,
+          "starveFrac": 0.1672,
+          "blightAlarms": 6.7
+        },
+        {
+          "cusumH": 4.5,
+          "overallPerMin": 15.19,
+          "returnIntake": 11.541,
+          "steadyIntake": 18.8,
+          "starveFrac": 0.1713,
+          "blightAlarms": 5.2
+        },
+        {
+          "cusumH": 6.5,
+          "overallPerMin": 14.825,
+          "returnIntake": 10.994,
+          "steadyIntake": 18.61,
+          "starveFrac": 0.1801,
+          "blightAlarms": 3.3
+        }
+      ]
+    },
+    "passive_bank": {
+      "param": "cusumH",
+      "best": 6.5,
+      "grid": [
+        {
+          "cusumH": 2,
+          "overallPerMin": 14.415,
+          "returnIntake": 14.435,
+          "steadyIntake": 14.905,
+          "starveFrac": 0.2075,
+          "blightAlarms": 7.9
+        },
+        {
+          "cusumH": 3,
+          "overallPerMin": 14.953,
+          "returnIntake": 13.153,
+          "steadyIntake": 16.915,
+          "starveFrac": 0.1871,
+          "blightAlarms": 7
+        },
+        {
+          "cusumH": 4.5,
+          "overallPerMin": 14.89,
+          "returnIntake": 11.847,
+          "steadyIntake": 18.025,
+          "starveFrac": 0.1882,
+          "blightAlarms": 5.8
+        },
+        {
+          "cusumH": 6.5,
+          "overallPerMin": 15.063,
+          "returnIntake": 11.206,
+          "steadyIntake": 18.945,
+          "starveFrac": 0.1873,
+          "blightAlarms": 2.8
+        }
+      ]
+    },
+    "full_loop": {
+      "param": "cusumH",
+      "best": 4.5,
+      "grid": [
+        {
+          "cusumH": 2,
+          "overallPerMin": 15.445,
+          "returnIntake": 14.906,
+          "steadyIntake": 16.25,
+          "starveFrac": 0.1735,
+          "blightAlarms": 11.8
+        },
+        {
+          "cusumH": 3,
+          "overallPerMin": 15.82,
+          "returnIntake": 14.124,
+          "steadyIntake": 17.845,
+          "starveFrac": 0.1646,
+          "blightAlarms": 7.5
+        },
+        {
+          "cusumH": 4.5,
+          "overallPerMin": 16.03,
+          "returnIntake": 13.059,
+          "steadyIntake": 19.135,
+          "starveFrac": 0.1493,
+          "blightAlarms": 4.6
+        },
+        {
+          "cusumH": 6.5,
+          "overallPerMin": 15.008,
+          "returnIntake": 11.053,
+          "steadyIntake": 18.905,
+          "starveFrac": 0.1877,
+          "blightAlarms": 3
+        }
+      ]
+    }
+  },
+  "summ": {
+    "single_fast": {
+      "overallPerMin": {
+        "mean": 14.9067,
+        "lo": 14.4501,
+        "hi": 15.3633
+      },
+      "returnIntake": {
+        "mean": 12.4529,
+        "lo": 11.8663,
+        "hi": 13.0395
+      },
+      "steadyIntake": {
+        "mean": 17.3917,
+        "lo": 16.7939,
+        "hi": 17.9894
+      },
+      "starveFrac": {
+        "mean": 0.1918,
+        "lo": 0.1722,
+        "hi": 0.2114
+      },
+      "alarms": 0,
+      "recalls": 0,
+      "blightAlarms": 0
+    },
+    "reset_only": {
+      "overallPerMin": {
+        "mean": 14.8942,
+        "lo": 14.5716,
+        "hi": 15.2168
+      },
+      "returnIntake": {
+        "mean": 12.3,
+        "lo": 11.6577,
+        "hi": 12.9423
+      },
+      "steadyIntake": {
+        "mean": 17.6017,
+        "lo": 17.154,
+        "hi": 18.0493
+      },
+      "starveFrac": {
+        "mean": 0.1787,
+        "lo": 0.1631,
+        "hi": 0.1942
+      },
+      "alarms": 25.37,
+      "recalls": 0,
+      "blightAlarms": 6.37
+    },
+    "passive_bank": {
+      "overallPerMin": {
+        "mean": 14.6867,
+        "lo": 14.2607,
+        "hi": 15.1126
+      },
+      "returnIntake": {
+        "mean": 11.0647,
+        "lo": 10.4865,
+        "hi": 11.6429
+      },
+      "steadyIntake": {
+        "mean": 18.3083,
+        "lo": 17.8204,
+        "hi": 18.7963
+      },
+      "starveFrac": {
+        "mean": 0.1981,
+        "lo": 0.1807,
+        "hi": 0.2156
+      },
+      "alarms": 11.33,
+      "recalls": 6.63,
+      "blightAlarms": 2.8
+    },
+    "full_loop": {
+      "overallPerMin": {
+        "mean": 15.7075,
+        "lo": 15.4156,
+        "hi": 15.9994
+      },
+      "returnIntake": {
+        "mean": 12.4176,
+        "lo": 11.9226,
+        "hi": 12.9127
+      },
+      "steadyIntake": {
+        "mean": 18.9233,
+        "lo": 18.5351,
+        "hi": 19.3116
+      },
+      "starveFrac": {
+        "mean": 0.1643,
+        "lo": 0.1521,
+        "hi": 0.1765
+      },
+      "alarms": 18.27,
+      "recalls": 10.9,
+      "blightAlarms": 4.7
+    },
+    "oracle": {
+      "overallPerMin": {
+        "mean": 16.855,
+        "lo": 16.4258,
+        "hi": 17.2842
+      },
+      "returnIntake": {
+        "mean": 16.6137,
+        "lo": 16.1006,
+        "hi": 17.1269
+      },
+      "steadyIntake": {
+        "mean": 17.75,
+        "lo": 17.203,
+        "hi": 18.297
+      },
+      "starveFrac": {
+        "mean": 0.1254,
+        "lo": 0.1108,
+        "hi": 0.14
+      },
+      "alarms": 0,
+      "recalls": 0,
+      "blightAlarms": 0
+    }
+  },
+  "paired": {
+    "full_vs_single_ret": {
+      "mean": -0.0353,
+      "lo": -0.7351,
+      "hi": 0.6646
+    },
+    "full_vs_passive_ret": {
+      "mean": 1.3529,
+      "lo": 0.7117,
+      "hi": 1.9942
+    },
+    "full_vs_reset_ret": {
+      "mean": 0.1176,
+      "lo": -0.5175,
+      "hi": 0.7528
+    },
+    "reset_vs_single_ret": {
+      "mean": -0.1529,
+      "lo": -0.9639,
+      "hi": 0.6581
+    },
+    "oracle_vs_single_ret": {
+      "mean": 4.1608,
+      "lo": 3.352,
+      "hi": 4.9696
+    },
+    "full_vs_single_steady": {
+      "mean": 1.5317,
+      "lo": 1.0072,
+      "hi": 2.0561
+    },
+    "full_vs_single_starve": {
+      "mean": -0.0275,
+      "lo": -0.0481,
+      "hi": -0.0068
+    }
+  },
+  "gapFrac": -0.008,
+  "verdict": {
+    "whiff": false,
+    "kill1": true,
+    "kill2": false,
+    "kill3": true,
+    "kill4": false
+  }
+}
