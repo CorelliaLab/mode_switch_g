@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mode Switch in 2D: When should a learning robot stop trusting what it knows, look around, and switch models?</title>
+<meta name="description" content="An interactive paper with live 2D simulations testing a confusion-driven mode-switching loop against classic adaptive learners, reset-only drop-and-relearn, and passive memory banks.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<meta name="op:site" content="https://corellialab.github.io/mode_switch_g/">
+<meta name="op:repo" content="https://github.com/CorelliaLab/mode_switch_g">
+<link rel="stylesheet" href="style.css">
+<script src="lib/theme.js"></script>
+</head>
+<body>
+<nav id="toc" aria-label="Contents"></nav>
+<main>
+
+<header class="title" id="top">
+  <h1>Mode Switch in 2D</h1>
+  <p class="sub">When should a learning robot stop trusting what it knows, look around, and switch models?</p>
+  <p class="sub2">An interactive paper with live 2D simulations</p>
+  <div class="meta">Von Simmons with Gemini · December 5, 2026 · follows the survey <a href="survey/confusion_loop_survey.pdf"><em>When the World Breaks</em></a><sup class="cite"><a href="#ref-survey">[1]</a></sup> and <a href="https://corellialab.github.io/five_fields/"><em>Five Fields in 2D</em></a><sup class="cite"><a href="#ref-fivefields">[2]</a></sup> · <a href="https://github.com/CorelliaLab/mode_switch_g">code</a> · <a href="https://github.com/CorelliaLab/mode_switch_g/issues">questions: open an issue</a></div>
+  <div class="status">Pre-registered plan · 0 of 3 stages evaluated · no code run yet</div>
+</header>
+
+<div class="abstract">
+<b>IN SHORT.</b> Our previous project (<em>Five Fields in 2D</em>) found that classic online learning already works well, and that remembering past situations would pay hugely if an agent knew which situation it was in—yet every passive memory bank failed because the cost landed right after a change, while exploiting old habits hid the change elsewhere. Our follow-up survey (<em>When the World Breaks</em>) reviewed 61 sources across control, robotics, reinforcement learning, neuroscience, and dynamical systems, and pinpointed one clean under-tested gap: combining an accumulated confusion detector (change-point detection), confusion-triggered active probing (dual control), and non-destructive model archiving and recall, tested without environment resets against both a fast single learner and a simpler drop-and-relearn resetter. Here we pre-register and run three bounded 2D stages with live simulations and 30 held-out seeds each. Every section below can be read on its own; use the ☰ menu (top right) to jump, and the ▶ entries to go straight to a simulation.
+</div>
+
+<div class="cell takeaways" id="takeaways"><span class="tag">Key takeaways</span>
+<ul>
+<li><b>Pre-registration committed before any simulation code.</b> Every world, competitor arm, tuning grid, measure, and pass/kill rule below is written down and merged before tuning or evaluation runs.</li>
+<li><b>Results pending.</b> Takeaways will be updated as each of the three stages freezes and evaluates on 30 held-out seeds.</li>
+</ul>
+<p class="note">The full discussion will appear in <a href="#learned">What we learned</a>, near the end of the page.</p></div>
+
+<h2 id="design">The design at a glance</h2>
+<p>One picture of the five-step confusion-driven loop tested on this page, drawn in the style of a control block diagram. Each box is one role; each arrow is labeled with the signal it carries.</p>
+
+<figure id="fig-design">
+<div class="diagram-wrap">
+<svg viewBox="0 0 760 330" class="fig diag" role="img" aria-label="Block diagram of the five-step confusion-driven learning loop">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahd"/></marker></defs>
+<!-- Dashed boundary around the agent -->
+<rect x="18" y="18" width="522" height="292" rx="12" class="bound"/>
+<text x="32" y="38" class="bs" style="font-weight:600">Agent (five-step confusion-driven loop)</text>
+
+<!-- Blocks -->
+<g class="blk gate"><rect x="42" y="60" width="195" height="62" rx="8"/></g>
+<text x="139" y="86" class="bt" text-anchor="middle">2. Confusion Accumulator</text>
+<text x="139" y="105" class="bs" text-anchor="middle">symmetric CUSUM on residuals</text>
+<text x="42" y="53" class="tag-s">Stage 1, 2, 3</text>
+
+<g class="blk mem"><rect x="310" y="60" width="210" height="62" rx="8"/></g>
+<text x="415" y="86" class="bt" text-anchor="middle">4 &amp; 5. Model Archive</text>
+<text x="415" y="105" class="bs" text-anchor="middle">freeze old · recall or spawn new</text>
+<text x="310" y="53" class="tag-s">Stage 2, 3 (ablated in Reset-only)</text>
+
+<g class="blk fast"><rect x="42" y="198" width="195" height="68" rx="8"/></g>
+<text x="139" y="225" class="bt" text-anchor="middle">3. Mode Switch &amp; Probe</text>
+<text x="139" y="244" class="bs" text-anchor="middle">active probe + high plasticity</text>
+<text x="42" y="191" class="tag-s">Stage 2, 3 (ablated in Passive-bank)</text>
+
+<g class="blk slow"><rect x="310" y="198" width="210" height="68" rx="8"/></g>
+<text x="415" y="225" class="bt" text-anchor="middle">1. Active Model &amp; Policy</text>
+<text x="415" y="244" class="bs" text-anchor="middle">exploit · predict next outcome</text>
+<text x="310" y="191" class="tag-s">All arms</text>
+
+<g class="blk world"><rect x="572" y="128" width="170" height="84" rx="8"/></g>
+<text x="657" y="156" class="bt" text-anchor="middle">Body &amp; World</text>
+<text x="657" y="176" class="bs" text-anchor="middle">recurring regimes</text>
+<text x="657" y="194" class="bs" text-anchor="middle">+ brief gusts / blights</text>
+
+<!-- Signals -->
+<g class="sig" marker-end="url(#ah)">
+  <!-- World feedback back to Active Model & Confusion -->
+  <path d="M657,212 V292 H139 V268"/>
+  <path d="M415,292 V268"/>
+  <!-- Prediction error from Active Model up-left to Confusion -->
+  <path d="M350,198 V158 H139 V124"/>
+  <!-- Confusion alarm down to Mode Switch & right to Archive -->
+  <path d="M105,122 V196"/>
+  <path d="M237,91 H308"/>
+  <!-- Mode Switch to Active Model (probe actions & learning rate) -->
+  <path d="M237,232 H308"/>
+  <!-- Archive <-> Active Model (save / recall weights) -->
+  <path d="M415,122 V196"/>
+  <path d="M455,198 V124"/>
+  <!-- Active Model action out to World -->
+  <path d="M520,232 H554 V170 H570"/>
+</g>
+
+<!-- Signal labels -->
+<text x="245" y="152" class="lab" text-anchor="middle">prediction residual e(t)</text>
+<text x="68" y="160" class="lab" text-anchor="middle">alarm S &gt; h</text>
+<text x="272" y="83" class="lab" text-anchor="middle">switch / save</text>
+<text x="272" y="224" class="lab" text-anchor="middle">probe u_p, LR</text>
+<text x="382" y="163" class="lab" text-anchor="middle">recall</text>
+<text x="486" y="163" class="lab" text-anchor="middle">archive</text>
+<text x="548" y="250" class="lab" text-anchor="middle">action u(t)</text>
+<text x="455" y="286" class="lab" text-anchor="middle">observations, food, bump feedback</text>
+</svg>
+</div>
+<div class="sim-key diag-key"><b>Key</b>
+<span><i class="sw slow"></i>exploit &amp; predict (Step 1)</span>
+<span><i class="sw gate"></i>confusion accumulator (Step 2)</span>
+<span><i class="sw fast"></i>triggered probe &amp; plasticity (Step 3)</span>
+<span><i class="sw mem"></i>non-destructive archive &amp; recall (Steps 4–5)</span>
+<span><i class="sw world"></i>outside the agent</span>
+</div>
+<div class="md-only"><p><b>The diagram in words.</b> Inside the dashed agent boundary sit four blocks. (1) The <b>Active Model and Policy</b> exploits what the agent currently believes, outputs actions u(t) to the <b>Body and World</b>, and compares predicted outcomes against observations, food, and bump feedback to produce a prediction residual e(t). (2) The <b>Confusion Accumulator</b> integrates e(t) with a symmetric CUSUM statistic S_t so brief gusts or blights stay below threshold h while lasting world changes cross it. (3) Past threshold (S &gt; h), the <b>Mode Switch and Probe</b> block injects an active exploratory probe u_p and turns plasticity up so the agent actively tests the changed world instead of hiding behind old habits. (4) The <b>Model Archive</b> freezes and stores consolidated old models, scores them against incoming probe data, and either recalls a matching past model or spawns a fresh one. Outside sits the <b>Body and World</b>, cycling through recurring regimes plus brief transient disturbances. Ablations remove single blocks: <b>Single-fast</b> keeps only Step 1 with continuous learning; <b>Reset-only</b> drops Steps 4–5 (archive); <b>Passive-bank</b> drops Step 3 (triggered probing).</p></div>
+<figcaption><b>Figure 0.</b> How to read it: during normal operation, the active model exploits and sends prediction residuals up to the confusion accumulator. Brief disturbances fade below threshold. When a real world change breaks the model, accumulated confusion crosses <em>h</em>, kicking the agent into a short active probe that reveals the new world fast, lets the archive recall a stored model if this world has been seen before, or trains a fresh one without overwriting the old. Compare with standard adaptive control (only block 1), drop-and-relearn (blocks 1–3, no archive), and passive change-point banks such as MBCD (blocks 1, 2, 4–5, no active probe).</figcaption>
+</figure>
+
+<div class="cell"><span class="tag">Words used on this page</span>
+<ul>
+<li><b>Whiff</b>: weak but real evidence that an idea helps. Before each stage we write down the exact number that counts as a whiff.</li>
+<li><b>Kill</b>: a pre-registered failure rule ("kill criterion") that rules an ingredient out in that world. It has nothing to do with skills or harming an agent.</li>
+<li><b>Seed</b>: one random version of a world. Tuning uses seeds 101–110; final numbers average 30 fresh evaluation seeds (1–30). Numbers in [brackets] are 95% confidence ranges, and a difference counts only when its range excludes zero.</li>
+<li><b>Confusion accumulator (change-point detector)</b>: a running score that adds up recent prediction errors and decays toward zero when predictions match, so a single noisy glitch does not trigger a switch while a lasting world shift crosses a threshold <em>h</em>.</li>
+<li><b>Active probing (dual control)</b>: deliberately taking short test actions (checking other food sites, or injecting brief left/right and up/down test pulses) to uncover hidden world dynamics instead of blindly repeating an old habit.</li>
+<li><b>Reset-only (drop-and-relearn)</b>: an agent that detects confusion, probes, and wipes its single model to relearn fast from scratch—testing whether keeping an archive of old models is actually worth its complexity.</li>
+<li><b>Passive-bank</b>: an agent that detects confusion and recalls stored models, but never switches into active probing—testing whether looking on purpose is actually needed.</li>
+<li><b>Oracle</b>: an upper-bound cheat that is told which regime is active right now, showing the most any memory could possibly win.</li>
+</ul></div>
+
+<h2 id="answer">The short answer</h2>
+<div class="cell"><span class="tag">Where the idea stands (December 5, 2026)</span>
+<p><b>Pre-registered plan ready; 0 of 3 stages run yet.</b> This commit locks every world, competitor arm, tuning grid, measure, and kill rule before any model code or evaluation seed is run.</p></div>
+<div class="table-wrap"><table>
+<tr><th>Stage</th><th>Question</th><th>Answer</th></tr>
+<tr><td><a href="#stage1">1</a></td><td>Can symmetric CUSUM catch mean + variance shifts fast while ignoring brief gusts?</td><td>Pending (pre-registered)</td></tr>
+<tr><td><a href="#stage2">2</a></td><td>In action-masked foraging with blights, does the 5-step loop beat single-fast, reset-only, and passive-bank?</td><td>Pending (pre-registered)</td></tr>
+<tr><td><a href="#stage3">3</a></td><td>In continuous tracking with wind, rocks, gusts, and actuator flips, does the 5-step loop beat a fair indirect learner, reset-only, and passive-bank?</td><td>Pending (pre-registered)</td></tr>
+</table></div>
+
+<h2 id="question">The idea being tested</h2>
+<p>In <em>Five Fields in 2D</em><sup class="cite"><a href="#ref-fivefields">[2]</a></sup>, memory failed five times across three worlds even where knowing the regime was worth 60% more food (foraging) or 16% lower return cost (wind and rocks). The bottleneck was the same every time: passive detectors waited for evidence while an exploitative policy kept gathering biased data from old habits. Meanwhile, our companion survey<sup class="cite"><a href="#ref-survey">[1]</a></sup> found that while every step of a confusion-driven loop exists in the literature—CUSUM/BOCPD<sup class="cite"><a href="#ref-ahad">[3]</a></sup><sup class="cite"><a href="#ref-adams">[4]</a></sup>, dual control<sup class="cite"><a href="#ref-feldbaum">[5]</a></sup><sup class="cite"><a href="#ref-arcari">[6]</a></sup>, locus coeruleus disengagement<sup class="cite"><a href="#ref-astonjones">[7]</a></sup>, MBCD/ENA<sup class="cite"><a href="#ref-alegre">[8]</a></sup><sup class="cite"><a href="#ref-vicco">[9]</a></sup>, COIN<sup class="cite"><a href="#ref-heald">[10]</a></sup>, and chaotic-escape robotics<sup class="cite"><a href="#ref-steingrube">[11]</a></sup><sup class="cite"><a href="#ref-shim">[12]</a></sup>—no reset-free system cleanly isolates whether <b>active probing</b> and <b>non-destructive archiving</b> each pay for themselves against both a fast single learner and a simpler <b>drop-and-relearn</b> resetter.</p>
+
+<p>The core trigger is one recursive accumulator over prediction residuals:</p>
+$$S_t = \max\big(0,\; S_{t-1} + s(e_t, \hat{\theta}_0, \hat{\theta}_w) - k\big), \qquad \text{trigger probe \&amp; switch when } S_t &gt; h$$
+<p class="note"><em>S<sub>t</sub></em>: accumulated confusion score (clamped at zero so normal operation stays quiet). <em>e<sub>t</sub></em>: prediction residual between observed and expected outcome. <em>s(&middot;)</em>: per-step surprise increment (Bernoulli log-likelihood ratio in foraging; symmetric KL-stabilized Gaussian score in continuous dynamics so both variance increases and decreases trigger cleanly<sup class="cite"><a href="#ref-ahad">[3]</a></sup>). <em>k</em>: drift margin that keeps random noise and brief gusts/blights below threshold. <em>h</em>: alarm threshold (the single tuned knob).</p>
+
+<h2 id="rules">How we tested it</h2>
+<ul>
+<li><b>Strict pre-registration.</b> Every stage's world, arms, tuning grid, measures, whiff rule, and four surgical kill rules are committed here on <code>main</code> before writing the simulation code.</li>
+<li><b>Zero peeking at evaluation seeds.</b> Each arm tunes one primary knob over an equal 4-value grid on tuning seeds <b>101–110</b>. Code and tuned settings are frozen in a dedicated commit before running evaluation seeds <b>1–30</b> once.</li>
+<li><b>Fair baselines, not strawmen.</b> In Stage 3 (actuator flips), <code>Single-fast</code> is a legitimate online <em>indirect adaptive controller</em> that estimates the 2&times;2 actuator matrix online so it can recover from flips without blowing up; Stage 6's fixed-sign gradient law is shown alongside it strictly as a continuity reference.</li>
+<li><b>What 2D can and cannot show.</b> These worlds test cheaply and cleanly whether confusion-triggered probing and non-destructive archiving earn their complexity over simpler baselines under fair tuning. A pass here is a reason to test on richer dynamics or real hardware, not a claim about physical robots; a kill here saves weeks of wasted engineering.</li>
+</ul>
+
+<h2 id="plan">The tests</h2>
+
+<h3 id="stage1">Stage 1 · Calibration: Catching lasting shifts without jumping at gusts</h3>
+<div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> Can a symmetric, variance-normalized CUSUM detector catch abrupt shifts in both mean and variance quickly while ignoring brief 5-step gusts, compared against raw error thresholds, smoothed error thresholds, and standard CUSUM? <b>Answer:</b> pending (pre-registered before code).</div>
+<p>Before wiring a confusion accumulator into closed-loop control, we check Step 2 in isolation. Our survey<sup class="cite"><a href="#ref-survey">[1]</a></sup> flagged a nasty trap documented by Ahad et al.<sup class="cite"><a href="#ref-ahad">[3]</a></sup>: standard likelihood-ratio CUSUM is asymmetric when both mean and noise variance change, so one threshold either misses high-to-low variance shifts or fires constantly during gusts. Stage 1 checks whether a symmetric CUSUM detector clears that bar.</p>
+<div class="placeholder">Live Sim 1 (detector calibration) will be added in branch <code>perspective/stage1</code>.</div>
+<details class="more"><summary>Stage 1 details: what was written down in advance</summary>
+<p><b>World.</b> A 1D residual stream of 2,000 steps cycling across 6 regimes of random length 180–320 steps drawn without repeats from three distributions: (A) &mu;=0, &sigma;=0.3; (B) &mu;=1.0, &sigma;=0.3; (C) &mu;=0.5, &sigma;=1.0 (testing both mean shifts and bidirectional variance jumps). Random 5-step transient bursts ("gusts", amplitude &plusmn;2.5, mean interval 80 steps) occur throughout and must not trigger alarms. After any alarm, the detector enters a 15-step warm-up to estimate the new baseline (&mu;<sub>0</sub>, &sigma;<sub>0</sub>).</p>
+<p><b>Arms (4 detectors, 4 threshold values each on seeds 101–110).</b> (1) <code>Raw-threshold</code>: alarm when |r<sub>t</sub>| &gt; &theta;. (2) <code>EMA-threshold</code>: alarm when smoothed error E<sub>t</sub> (&tau;=15) &gt; &theta;. (3) <code>Standard-CUSUM</code>: one-sided CUSUM on standardized residual |r<sub>t</sub> &minus; &mu;<sub>0</sub>| / &sigma;<sub>0</sub> with drift k=1.2 against threshold h. (4) <code>Symmetric-CUSUM</code>: sliding recent window (w=12) estimating (&mu;<sub>1</sub>, &sigma;<sub>1</sub>) and accumulating the symmetric KL-stabilized Gaussian divergence increment against threshold h.</p>
+<p><b>Measures.</b> Event-level F1 score (a detection counts as a true positive if it fires within 40 steps after a true shift), mean detection delay (steps), shift recall (including high-&sigma; to low-&sigma; recall), and false alarms per 1,000 steps. Tuning maximizes F1 on seeds 101–110.</p>
+<div class="cell box-whiff"><span class="tag">Pass, pre-registered</span>On seeds 1–30, <code>Symmetric-CUSUM</code> reaches mean F1 &ge; 0.85, detects &ge; 90% of true shifts (including high-to-low variance shifts), keeps false alarms &le; 2.0 per 1,000 steps, and beats both <code>Raw-threshold</code> and <code>Standard-CUSUM</code> on F1 (95% paired CI excluding zero).</div>
+<div class="cell box-kill"><span class="tag">Kill, pre-registered</span><code>Symmetric-CUSUM</code> fails to beat <code>Standard-CUSUM</code> or <code>EMA-threshold</code> on F1 (95% paired CI includes zero or favors the baseline), or exceeds 2.0 false alarms per 1,000 steps.</div>
+</details>
+
+<h3 id="stage2">Stage 2 · World A: Action-masked foraging with transient blights</h3>
+<div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> In <em>Five Fields</em>'s foraging world with recurring seasons and 15 s transient blights, does confusion-triggered active probing plus a non-destructive memory bank beat a fast single learner, a drop-and-relearn resetter, and a passive memory bank? <b>Answer:</b> pending (pre-registered before code).</div>
+<p>This directly picks up where <em>Five Fields</em> Stage 5 stopped<sup class="cite"><a href="#ref-fivefields">[2]</a></sup>. There, an oracle told the season ate 60% more food after returning seasons and starved a quarter as often, yet every passive memory failed because the agent kept returning to its formerly best site and missed the season change during the crucial first minute. Here we test whether accumulating confusion until it crosses a threshold—and then actively sweeping the other sites—unlocks the memory gain without getting fooled by 15 s blights.</p>
+<div class="placeholder">Live Sim 2 (action-masked foraging loop) will be added in branch <code>perspective/stage2</code>.</div>
+<details class="more"><summary>Stage 2 details: what was written down in advance</summary>
+<p><b>World.</b> Directly matches <em>Five Fields</em> Stage 5: 4 food sites at (&plusmn;0.6, &plusmn;0.6), visit time 2 s, speed 0.5, good site p=0.8, poor sites p=0.2, 20 recurring seasons of 120 s drawn randomly without repeats from 3 season maps, energy drain 0.05/s, food gain 0.25, plus transient 15 s blights (p=0 at one random site, mean interval 60 s) that must be ignored.</p>
+<p><b>Arms (5 pre-registered arms, 4-value tuning grid on seeds 101–110, frozen before seeds 1–30).</b></p>
+<ul>
+<li><b>Single-fast:</b> one table Q with tuned learning rate &alpha; &isin; {0.15, 0.25, 0.40, 0.60} and standard softmax choice (temp 0.10).</li>
+<li><b>Reset-only (drop-and-relearn):</b> Bernoulli log-likelihood-ratio CUSUM accumulator on the active table's predictions (drift margin calibrated so a brief blight rarely alarms; threshold h tuned over 4 values). On alarm, enters <b>Probe mode</b>: visits each other site once in order with fast plasticity (&alpha;=0.6) to locate the new good site, resets its single table, and returns to exploiting. No archive.</li>
+<li><b>Passive-bank (MBCD-style):</b> same CUSUM accumulator (h tuned over 4 values) + archive of up to 4 frozen season tables; on alarm, switches to the archived table with highest recent log-likelihood (or spawns a fresh table if none fits), with <em>no</em> triggered probing (keeps exploiting via softmax).</li>
+<li><b>Full-loop (Steps 1–5):</b> same CUSUM accumulator (h tuned over 4 values) &rarr; archives consolidated old table &rarr; enters <b>Probe mode</b> (visits alternative sites one by one, scoring every archived table live and recalling a match immediately once its posterior/LLR dominates, or finishing the sweep to learn a fresh table with fast plasticity) &rarr; settles back to exploitation.</li>
+<li><b>Oracle:</b> told the true season index at every step; dedicated table per season (upper bound).</li>
+</ul>
+<p><b>Measures.</b> Primary: <b>Return intake</b> (food per minute in the first 60 s after switching into a previously seen season). Secondary: overall food per minute, starvation fraction (time with energy &lt; 0.1), steady-state intake (last 60 s of seasons), and blight false-alarm switches. Tuning objective: overall food per minute on seeds 101–110.</p>
+<div class="cell box-whiff"><span class="tag">Whiff (pass), pre-registered</span><code>Full-loop</code> beats <code>Single-fast</code>, <code>Passive-bank</code>, and <code>Reset-only</code> on Return intake (all three 95% paired CIs excluding zero), recovers at least 50% of the <code>Oracle &minus; Single-fast</code> Return-intake gap, and does not worsen starvation or steady-state intake relative to <code>Single-fast</code>.</div>
+<div class="cell box-kill"><span class="tag">Four surgical kill rules, pre-registered</span>
+<b>Kill 1 (Loop unnecessary):</b> <code>Full-loop</code> fails to beat <code>Single-fast</code> on Return intake (95% CI includes zero or favors <code>Single-fast</code>).
+<b>Kill 2 (Active probing unnecessary):</b> <code>Passive-bank</code> matches or beats <code>Full-loop</code> on Return intake.
+<b>Kill 3 (Archive unnecessary — drop-and-relearn wins):</b> <code>Reset-only</code> matches or beats <code>Full-loop</code> on Return intake.
+<b>Kill 4 (Blight fragility):</b> false alarms during blights push <code>Full-loop</code>'s steady-state intake worse than <code>Single-fast</code> (95% CI excluding zero).</div>
+</details>
+
+<h3 id="stage3">Stage 3 · World B: Coupled dynamics with wind, rocks, gusts, and actuator flips</h3>
+<div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> When a continuous 2D controller faces recurring wind, rocks (with a bump sensor), brief gusts, and an actuator-polarity flip that destroys the old control orbit, does the 5-step confusion loop beat a fair indirect adaptive learner, drop-and-relearn, and a passive bank? <b>Answer:</b> pending (pre-registered before code).</div>
+<p>This extends <em>Five Fields</em> Stage 6<sup class="cite"><a href="#ref-fivefields">[2]</a></sup> to test the dynamical-systems intuition directly. In Stage 6, one fast plastic model with a bump sensor handled wind and rocks together because both shared the same actuator sign. Here we add a third recurring regime—an <b>actuator-polarity flip</b> (<em>B = &minus;I</em>)—where the old orbit is genuinely blasted apart and pushing in the old direction drives the agent away from the target. To avoid beating a strawman, <code>Single-fast</code> is upgraded to a fair online indirect adaptive controller that estimates both the spatial wind/rock map and the 2&times;2 actuator matrix online.</p>
+<div class="placeholder">Live Sim 3 (coupled dynamics mode-switching loop) will be added in branch <code>perspective/stage3</code>.</div>
+<details class="more"><summary>Stage 3 details: what was written down in advance</summary>
+<p><b>World.</b> Point mass tracking a circle (R=0.6, &omega;=0.8, dt=0.008 s), 16 randomly ordered periods of 40–80 s drawn without repeats from three recurring regimes: <b>Wind</b> (normal actuators B=+I + spatial wind + random 0.6 s gusts every ~4 s), <b>Rocks</b> (normal actuators B=+I + 3 rocks + bump sensor), and <b>Flipped</b> (inverted actuators B=&minus;I + mild spatial wind + gusts). Cost matches <em>Five Fields</em> Stage 6: distance to target plus 0.5 while touching a rock. Position and velocity are measured with Gaussian sensor noise.</p>
+<p><b>Arms (5 core pre-registered arms + 1 Stage 6 reference + 1 exploratory comparator; 4-value tuning grid on seeds 101–110, frozen before seeds 1–30).</b></p>
+<ul>
+<li><b>Stage6-fixed-sign (continuity reference):</b> exact <em>Five Fields</em> Stage 6 fixed-sign gradient + bump-sensor law (assumes B=+I).</li>
+<li><b>Single-fast (fair baseline):</b> online indirect adaptive controller with bump sensor estimating both RBF disturbance/rock map <em>w(x)</em> and 2&times;2 actuator matrix <em>B</em> via normalized RLS/LMS with forgetting factor &lambda; (tuned over 4 values) plus mild constant dither (&epsilon;=0.15) for persistent excitation.</li>
+<li><b>Reset-only (drop-and-relearn):</b> symmetric/variance-normalized CUSUM on acceleration prediction residuals (threshold h tuned over 4 values). On alarm, injects a short 0.35 s <b>orthogonal active probe burst</b> (+x, &minus;x, +y, &minus;y pulses) that directly identifies <em>B</em>, resets <em>w(x)</em> and <em>B</em> with high plasticity, and returns to exploiting. No archive.</li>
+<li><b>Passive-bank (MBCD-style):</b> same CUSUM detector (h tuned over 4 values) + archive of up to 3 frozen (<em>B<sub>k</sub>, w<sub>k</sub></em>) models; on alarm, switches to the best-predicting archived model on recent residuals (or allocates a fresh one), with <em>no</em> triggered probe burst.</li>
+<li><b>Full-loop (Steps 1–5):</b> same CUSUM detector (h tuned over 4 values) &rarr; archives consolidated old model &rarr; injects the 0.35 s <b>orthogonal probe burst</b> while scoring all archived models on the probe response to recall a matching world immediately (or spawns and rapidly learns a fresh model) &rarr; settles back to exploitation.</li>
+<li><b>Oracle:</b> told the true regime (Wind, Rocks, Flipped) at every step; dedicated (<em>B<sub>k</sub>, w<sub>k</sub></em>) model per regime (upper bound).</li>
+<li><b>Chaotic-probe (exploratory, not pre-registered):</b> identical to <code>Full-loop</code> using its frozen threshold, replacing the structured orthogonal test pulses with a chaotic logistic/Duffing destabilization burst (inspired by Shim &amp; Husbands<sup class="cite"><a href="#ref-shim">[12]</a></sup> and Steingrube et al.<sup class="cite"><a href="#ref-steingrube">[11]</a></sup>).</li>
+</ul>
+<p><b>Measures.</b> Primary: <b>Return cost</b> (mean cost over the first 15 s after switching into a previously seen regime). Secondary: overall lifetime cost, rock-touching fraction, flip-recovery time (s until error &lt; 0.2), steady-state Wind+gust cost (last 15 s of Wind periods), and false-alarm switches during gusts. Tuning objective: overall lifetime cost on seeds 101–110.</p>
+<div class="cell box-whiff"><span class="tag">Whiff (pass), pre-registered</span><code>Full-loop</code> beats <code>Single-fast</code>, <code>Passive-bank</code>, and <code>Reset-only</code> on Return cost (all three 95% paired CIs excluding zero), recovers at least 50% of the <code>Single-fast &minus; Oracle</code> Return-cost gap, and does not degrade steady-state Wind+gust cost relative to <code>Single-fast</code>.</div>
+<div class="cell box-kill"><span class="tag">Four surgical kill rules, pre-registered</span>
+<b>Kill 1 (Loop unnecessary):</b> <code>Full-loop</code> fails to beat <code>Single-fast</code> on Return cost.
+<b>Kill 2 (Active probing unnecessary):</b> <code>Passive-bank</code> matches or beats <code>Full-loop</code> on Return cost.
+<b>Kill 3 (Archive unnecessary — drop-and-relearn wins):</b> <code>Reset-only</code> matches or beats <code>Full-loop</code> on Return cost.
+<b>Kill 4 (Gust fragility):</b> false-alarm switches during gusts worsen <code>Full-loop</code>'s steady-state Wind+gust cost relative to <code>Single-fast</code> (95% CI excluding zero).</div>
+</details>
+
+<h2 id="learned">What we learned</h2>
+<p class="note">Pending: this section will be written after Stages 1–3 complete on the 30 held-out evaluation seeds.</p>
+
+<h2 id="verdicts">What would come next</h2>
+<p>Pending the outcomes of Stages 1–3. Stop rule: if both Stage 2 and Stage 3 trigger Kill 1, or if both collapse cleanly to <code>Reset-only</code> (Kill 3), we stop and report that verdict plainly rather than adding extra layers.</p>
+
+<h2 id="references">References</h2>
+<div class="refs"><ol>
+<li id="ref-survey">Von Simmons and Gemini. <em>When the World Breaks: A Survey of Confusion-Driven Mode Switching, Active Probing, and Non-Destructive Memory.</em> Open Perspective survey, December 5, 2026. <a href="survey/confusion_loop_survey.pdf">PDF</a> · <a href="https://github.com/CorelliaLab/mode_switch_g/tree/main/survey">source and reference audit</a>. <span class="rs">[own work]</span></li>
+<li id="ref-fivefields">Von Simmons and Claude Opus 5.5. <em>Five Fields in 2D: How Do Robots Keep Learning After They Ship?</em> Open Perspective, December 4, 2026. <a href="https://github.com/CorelliaLab/five_fields">github.com/CorelliaLab/five_fields</a>. <span class="rs">[full]</span></li>
+<li id="ref-ahad">N. Ahad, M. A. Davenport, and Y. Xie. Data-Adaptive Symmetric CUSUM for Sequential Change Detection. <em>Sequential Analysis</em> 43(1):1–27, 2024. <a href="https://doi.org/10.1080/07474946.2023.2272908">doi:10.1080/07474946.2023.2272908</a> <span class="rs">[full]</span></li>
+<li id="ref-adams">R. P. Adams and D. J. C. MacKay. Bayesian Online Changepoint Detection. arXiv:0710.3742, 2007. <a href="https://doi.org/10.48550/arXiv.0710.3742">doi:10.48550/arXiv.0710.3742</a> <span class="rs">[full]</span></li>
+<li id="ref-feldbaum">A. A. Feldbaum. Dual Control Theory. I. <em>Automation and Remote Control</em> 21(9):874–880, 1961 (Russian original 1960). <a href="https://en.wikipedia.org/wiki/Dual_control_theory">record</a> <span class="rs">[memory]</span></li>
+<li id="ref-arcari">E. Arcari, L. Hewing, M. Schlichting, and M. N. Zeilinger. Dual Stochastic MPC for Systems with Parametric and Structural Uncertainty. <em>L4DC (PMLR 120)</em>:894–906, 2020. <a href="https://doi.org/10.48550/arXiv.1912.10114">doi:10.48550/arXiv.1912.10114</a> <span class="rs">[full]</span></li>
+<li id="ref-astonjones">G. Aston-Jones and J. D. Cohen. An Integrative Theory of Locus Coeruleus–Norepinephrine Function: Adaptive Gain and Optimal Performance. <em>Annual Review of Neuroscience</em> 28:403–450, 2005. <a href="https://doi.org/10.1146/annurev.neuro.28.061604.135709">doi:10.1146/annurev.neuro.28.061604.135709</a> <span class="rs">[full]</span></li>
+<li id="ref-alegre">L. N. Alegre, A. L. C. Bazzan, and B. C. da Silva. Minimum-Delay Adaptation in Non-Stationary Reinforcement Learning via Online High-Confidence Change-Point Detection. <em>AAMAS</em>:97–105, 2021. <a href="https://doi.org/10.48550/arXiv.2105.09452">doi:10.48550/arXiv.2105.09452</a> <span class="rs">[full]</span></li>
+<li id="ref-vicco">B. E. Vicco Zarate and M. H. Vicco. Mitigating Catastrophic Forgetting with Physics-Indexed Specialist Memory: The Evolutionary Neuroplastic Agent. arXiv:2611.21598v2, 2026. <a href="https://doi.org/10.48550/arXiv.2611.21598">doi:10.48550/arXiv.2611.21598</a> <span class="rs">[full]</span></li>
+<li id="ref-heald">J. B. Heald, M. Lengyel, and D. M. Wolpert. Contextual Inference Underlies the Learning of Sensorimotor Repertoires. <em>Nature</em> 600:489–493, 2021. <a href="https://doi.org/10.1038/s41586-021-04129-3">doi:10.1038/s41586-021-04129-3</a> <span class="rs">[full]</span></li>
+<li id="ref-steingrube">S. Steingrube, M. Timme, F. Wörgötter, and P. Manoonpong. Self-Organized Adaptation of a Simple Neural Circuit Enables Complex Robot Behaviour. <em>Nature Physics</em> 6(3):224–230, 2010. <a href="https://doi.org/10.1038/nphys1508">doi:10.1038/nphys1508</a> <span class="rs">[full]</span></li>
+<li id="ref-shim">Y. Shim and P. Husbands. Incremental Embodied Chaotic Exploration of Self-Organized Motor Behaviors with Proprioceptor Adaptation. <em>Frontiers in Robotics and AI</em> 2:7, 2015. <a href="https://doi.org/10.3389/frobt.2015.00007">doi:10.3389/frobt.2015.00007</a> <span class="rs">[full]</span></li>
+</ol></div>
+
+<footer>Von Simmons (independent researcher; questions: <a href="https://github.com/CorelliaLab/mode_switch_g/issues">open an issue</a>) with Gemini (Google DeepMind), AI collaborator: survey, simulations, sweeps, drafting, and site, at medium reasoning effort. December 5, 2026. Code MIT; text and figures CC BY 4.0. Simulations are plain JavaScript in <code>site/sims/</code>; every run is seeded and repeatable. Text version for agents and readers without a browser: <a href="https://github.com/CorelliaLab/mode_switch_g/blob/main/PERSPECTIVE.md">PERSPECTIVE.md</a>. Format: <a href="https://github.com/CorelliaLab/mode_switch_g/blob/main/OPEN_PERSPECTIVE_TEMPLATE.md">Open Perspective, interactive</a>.</footer>
+</main>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="lib/nb.js"></script>
+<script src="lib/toc.js"></script>
+<script>
+  addEventListener('load', () => window.renderMathInElement && renderMathInElement(document.body, {
+    delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }] }));
+</script>
+</body>
+</html>
