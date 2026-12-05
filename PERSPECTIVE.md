@@ -10,7 +10,7 @@
 
 Von Simmons with Gemini · December 5, 2026 · follows the survey [*When the World Breaks*](https://corellialab.github.io/mode_switch_g/survey/confusion_loop_survey.pdf)[1] and [*Five Fields in 2D*](https://corellialab.github.io/five_fields/)[2] · [code](https://github.com/CorelliaLab/mode_switch_g) · [questions: open an issue](https://github.com/CorelliaLab/mode_switch_g/issues)
 
-**Status:** 1 of 3 stages evaluated · Stage 1 partial pass (beats all baselines, F1 = 0.763)
+**Status:** 2 of 3 stages evaluated · Stage 1 partial pass · Stage 2 kill on return intake (+0.80/min overall)
 
 **IN SHORT.** Our previous project (*Five Fields in 2D*) found that classic online learning already works well, and that remembering past situations would pay hugely if an agent knew which situation it was in—yet every passive memory bank failed because the cost landed right after a change, while exploiting old habits hid the change elsewhere. Our follow-up survey (*When the World Breaks*) reviewed 61 sources across control, robotics, reinforcement learning, neuroscience, and dynamical systems, and pinpointed one clean under-tested gap: combining an accumulated confusion detector (change-point detection), confusion-triggered active probing (dual control), and non-destructive model archiving and recall, tested without environment resets against both a fast single learner and a simpler drop-and-relearn resetter. Here we pre-register and run three bounded 2D stages with live simulations and 30 held-out seeds each. Every section below can be read on its own; use the ☰ menu (top right) to jump, and the ▶ entries to go straight to a simulation.
 
@@ -44,12 +44,12 @@ One picture of the five-step confusion-driven loop tested on this page, drawn in
 
 **Where the idea stands (December 5, 2026)**
 
-**Pre-registered plan ready; 0 of 3 stages run yet.** This commit locks every world, competitor arm, tuning grid, measure, and kill rule before any model code or evaluation seed is run.
+**2 of 3 stages evaluated on 30 held-out seeds.** Stage 1 (symmetric CUSUM calibration) beat every baseline cleanly by +0.62 F1 while falling slightly short of its strict 0.85 F1 bar. Stage 2 (action-masked foraging) triggered pre-registered **Kill 1 & Kill 3** on primary first-minute Return intake, yet cleared **Kill 2** (active probing beat passive recall by +1.35/min) and **Kill 4** (steady-state intake rose +1.53/min) and beat all three non-oracle baselines on overall food/min and starvation.
 
 | Stage | Question | Answer |
 | --- | --- | --- |
 | [1](https://corellialab.github.io/mode_switch_g/#stage1) | Can symmetric CUSUM catch mean + variance shifts fast while ignoring brief gusts? | **Partial pass** (beats all baselines by +0.62 F1, 95% high-to-low recall, 0.08 gust FA/1k; below strict 0.85 F1 bar at 0.763). |
-| [2](https://corellialab.github.io/mode_switch_g/#stage2) | In action-masked foraging with blights, does the 5-step loop beat single-fast, reset-only, and passive-bank? | Pending (pre-registered) |
+| [2](https://corellialab.github.io/mode_switch_g/#stage2) | In action-masked foraging with blights, does the 5-step loop beat single-fast, reset-only, and passive-bank? | **Kill on Return intake (Kill 1 & 3)**: tied Single-fast (12.42 vs. 12.45/min) and Reset-only (12.30), beat Passive-bank (+1.35/min); won secondary overall (15.71 vs. 14.91/min), steady (+1.53/min), and starvation (−2.8 pts). |
 | [3](https://corellialab.github.io/mode_switch_g/#stage3) | In continuous tracking with wind, rocks, gusts, and actuator flips, does the 5-step loop beat a fair indirect learner, reset-only, and passive-bank? | Pending (pre-registered) |
 
 ## The idea being tested
@@ -126,17 +126,21 @@ Paired F1 gains for `Symmetric-CUSUM`: **+0.620** [+0.537, +0.704] vs. `Standard
 
 **In one paragraph**
 
-**Question:** In *Five Fields*'s foraging world with recurring seasons and 15 s transient blights, does confusion-triggered active probing plus a non-destructive memory bank beat a fast single learner, a drop-and-relearn resetter, and a passive memory bank? **Answer:** pending (pre-registered before code).
+**Question:** In *Five Fields*'s foraging world with recurring seasons and 15 s transient blights, does confusion-triggered active probing plus a non-destructive memory bank beat a fast single learner, a drop-and-relearn resetter, and a passive memory bank? **Answer: Pre-registered Kill on primary Return intake (Kill 1 & Kill 3), with real secondary gains.** On 30 held-out seeds, `Full-loop` matched `Single-fast` (12.42 vs. 12.45 food/min; paired diff −0.04 [−0.74, +0.66]) and `Reset-only` (12.30; +0.12 [−0.52, +0.75]) during the first 60 s of returning seasons because waiting for CUSUM to clear *h*=4.5 plus traveling across the arena to probe burns ~20 s. However, active probing beat `Passive-bank` cleanly (+1.35/min [+0.71, +1.99], clearing Kill 2), low-plasticity exploitation raised steady-state intake (+1.53/min [+1.01, +2.06], clearing Kill 4), and `Full-loop` beat every non-oracle rival on overall food/min (15.71 vs. 14.91) and starvation (16.4% vs. 19.2%, −2.8 pts).
 
 This directly picks up where *Five Fields* Stage 5 stopped[2]. There, an oracle told the season ate 60% more food after returning seasons and starved a quarter as often, yet every passive memory failed because the agent kept returning to its formerly best site and missed the season change during the crucial first minute. Here we test whether accumulating confusion until it crosses a threshold—and then actively sweeping the other sites—unlocks the memory gain without getting fooled by 15 s blights.
 
-Live Sim 2 (action-masked foraging loop) will be added in branch
+> **Live simulation** (runs on the page, not in this file): [open it](https://corellialab.github.io/mode_switch_g/#sim-forage-loop). Source: [`site/sims/forage_loop.js`](https://github.com/CorelliaLab/mode_switch_g/blob/main/site/sims/forage_loop.js), [`site/sims/forage_loop_model.js`](https://github.com/CorelliaLab/mode_switch_g/blob/main/site/sims/forage_loop_model.js).
 
-perspective/stage2
+**Sim 2. Action-masked foraging with recurring seasons and 15 s blights.** Left: four food sites (green disc = true food chance *p*; dashed red ring = active 15 s blight; orange ring = `Full-loop`'s belief *Q*) and enabled agents moving live, with dashed *PROBE* halos when actively sweeping. Right: rolling food/min intake, energy level (red dashed starvation line at 0.1), and `Full-loop`'s Bernoulli CUSUM score *S_t* against dashed threshold *h*.
 
-.
+**Things to try**
 
-**▸ Stage 2 details: what was written down in advance**
+1. **Enable *Passive-bank* and *Single-fast*, then click "Next season now".** Watch `Full-loop`'s confusion meter ramp over 4–5 empty visits until it crosses *h*, flash a dashed *PROBE* halo, walk to the other corners, and snap immediately into a recalled season table (readout shows `recalls` ticking up)—while `Passive-bank` lingers without probing.
+2. **Watch a red dashed *BLIGHT* ring appear on the rich site.** At *h*=4.5, most 15 s blights expire before confusion crosses threshold, so `Full-loop` stays put on the true rich site while `Single-fast` (α=0.60) immediately erodes its *Q* value and wanders to poor corners.
+3. **Slide *confusion h* down to 2.0 vs. up to 6.5.** Low *h* catches returning seasons faster (pushing Return intake toward ~15/min) but trips on blights and random 20% misses; high *h* ignores blights but wastes too much of the first 60 s waiting to alarm.
+
+**▸ Stage 2 details: what was written down in advance (and tuning-seed notes)**
 
 **World.** Directly matches *Five Fields* Stage 5: 4 food sites at (±0.6, ±0.6), visit time 2 s, speed 0.5, good site p=0.8, poor sites p=0.2, 20 recurring seasons of 120 s drawn randomly without repeats from 3 season maps, energy drain 0.05/s, food gain 0.25, plus transient 15 s blights (p=0 at one random site, mean interval 60 s) that must be ignored.
 
@@ -148,6 +152,8 @@ perspective/stage2
 - **Full-loop (Steps 1–5):** same CUSUM accumulator (h tuned over 4 values) → archives consolidated old table → enters **Probe mode** (visits alternative sites one by one, scoring every archived table live and recalling a match immediately once its posterior/LLR dominates, or finishing the sweep to learn a fresh table with fast plasticity) → settles back to exploitation.
 - **Oracle:** told the true season index at every step; dedicated table per season (upper bound).
 
+***Design refinements on tuning seeds (101–110) before freezing:** two real bugs showed up during tuning and were fixed before touching seeds 1–30. First, keeping a high exploit learning rate (α=0.25) during Exploit mode eroded *Q*[site] down toward 0.5 within 2–3 empty visits, making the Bernoulli LLR turn negative before CUSUM could ever cross *h*. Second, switching to low exploit plasticity (α_exploit=0.03) solely after 8 visits accidentally froze tables in ignorance whenever the agent had not yet found the rich site. Requiring *consolidation*—both ≥ 6 visits and max *Q* ≥ 0.65—before dropping into low-plasticity Exploit + CUSUM fixed both issues. We also centered the 4-value CUSUM grid on {2.0, 3.0, 4.5, 6.5} on tuning seeds. Code and tuned parameters were frozen in commit `d72964d` before running seeds 1–30.*
+
 **Measures.** Primary: **Return intake** (food per minute in the first 60 s after switching into a previously seen season). Secondary: overall food per minute, starvation fraction (time with energy < 0.1), steady-state intake (last 60 s of seasons), and blight false-alarm switches. Tuning objective: overall food per minute on seeds 101–110.
 
 **Whiff (pass), pre-registered**
@@ -157,6 +163,23 @@ perspective/stage2
 **Four surgical kill rules, pre-registered**
 
 **Kill 1 (Loop unnecessary):** `Full-loop` fails to beat `Single-fast` on Return intake (95% CI includes zero or favors `Single-fast`). **Kill 2 (Active probing unnecessary):** `Passive-bank` matches or beats `Full-loop` on Return intake. **Kill 3 (Archive unnecessary — drop-and-relearn wins):** `Reset-only` matches or beats `Full-loop` on Return intake. **Kill 4 (Blight fragility):** false alarms during blights push `Full-loop`'s steady-state intake worse than `Single-fast` (95% CI excluding zero).
+
+**▸ Stage 2 results: the numbers**
+
+*Code frozen in commit `d72964d` ("Stage 2: foraging loop model, sim, and tuning on seeds 101-110; frozen before evaluation seeds"). Runner: `tools/stage2.js`; raw numbers in `site/data/stage2.json`. Mean over 30 fresh seeds (1–30) with 95% t-intervals. Edge-of-grid note: `Single-fast` (α=0.60) and `Passive-bank` (*h*=6.5) picked the upper edge of their 4-value tuning grids; `Reset-only` (*h*=3.0) and `Full-loop` (*h*=4.5) picked interior values.*
+
+| Arm (tuned knob) | Return intake (/min) | Overall (/min) | Steady intake (/min) | Starving | Alarms | Recalls | Blight FA |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Single-fast (α=0.60) | 12.45 [11.87, 13.04] | 14.91 [14.45, 15.36] | 17.39 [16.79, 17.99] | 19.2% [17.2, 21.1] | 0.0 | 0.0 | 0.0 |
+| Reset-only (*h*=3.0) | 12.30 [11.66, 12.94] | 14.89 [14.57, 15.22] | 17.60 [17.15, 18.05] | 17.9% [16.3, 19.4] | 25.4 | 0.0 | 6.4 |
+| Passive-bank (*h*=6.5) | 11.06 [10.49, 11.64] | 14.69 [14.26, 15.11] | 18.31 [17.82, 18.80] | 19.8% [18.1, 21.6] | 11.3 | 6.6 | 2.8 |
+| **Full-loop (*h*=4.5)** | 12.42 [11.92, 12.91] | **15.71** [15.42, 16.00] | **18.92** [18.54, 19.31] | **16.4%** [15.2, 17.7] | 18.3 | 10.9 | 4.7 |
+| Oracle (α=0.60) | 16.61 [16.10, 17.13] | 16.86 [16.43, 17.28] | 17.75 [17.20, 18.30] | 12.5% [11.1, 14.0] | 0.0 | 0.0 | 0.0 |
+
+**Stage 2 verdict: Kill 1 & Kill 3 triggered on primary Return intake (Kill 2 & Kill 4 cleared)**
+
+**Pre-registered primary outcome:** `Oracle − Single-fast` Return intake is **+4.16/min** [+3.35, +4.97], confirming real headroom for memory. Yet `Full-loop − Single-fast` is **−0.04/min** [−0.74, +0.66] (**Kill 1 triggered**, gap recovered −0.8%) and `Full-loop − Reset-only` is **+0.12/min** [−0.52, +0.75] (**Kill 3 triggered**). Why? Tuning maximized overall intake and picked *h*=4.5 to resist 15 s blights; waiting ~4–5 empty visits to cross *h*=4.5 plus walking between corners eats ~18–24 s out of the 60 s return window, roughly matching how fast aggressive `Single-fast` (α=0.60) abandons the dead corner by chance. Meanwhile, **Kill 2 was cleared** (`Full-loop − Passive-bank` = **+1.35/min** [+0.71, +1.99]: active probing genuinely helps recall) and **Kill 4 was cleared** (`Full-loop − Single-fast` steady intake = **+1.53/min** [+1.01, +2.06]).  
+ **Secondary (non-primary) trade-off worth noting:** across the full 40-minute episode, `Full-loop` beat every non-oracle arm—overall food/min rose from 14.91 to **15.71** (+0.80/min), steady-state intake beat even the α=0.60 `Oracle` (18.92 vs. 17.75) because Step 1's low exploit plasticity kept the agent locked onto the rich site through random 20% misses and short blights, and starvation dropped by **−2.8 percentage points** [−4.8, −0.7]. In a 4-site bandit, a fresh sweep takes only 2–3 visits—so the main gain of the loop here came from *stabilizing exploitation + active sweeping*, not from saving exploration time via recall.
 
 ### Stage 3 · World B: Coupled dynamics with wind, rocks, gusts, and actuator flips
 
