@@ -11,7 +11,7 @@
 Every new perspective must ship with this template, so the next one can be built the same way.
 
 1. Copy **this file** (`OPEN_PERSPECTIVE_TEMPLATE.md`) into the root of the new perspective's repo, unchanged except for the "Changes to the template" log at the bottom.
-2. Copy the **starter kit** in [`template/`](template/) into the new repo's root. It contains `site/index.html` (a page skeleton with every section), `site/style.css`, `site/lib/nb.js`, `site/lib/toc.js`, `site/lib/theme.js`, a demo sim (`site/sims/demo_model.js`, `site/sims/demo.js`), a demo runner (`tools/run_demo.js`), the text-version builder (`tools/page_to_md.py`), the Pages workflow (`.github/workflows/pages.yml`), the text-version check (`.github/workflows/text-version.yml`) and the two licence files (update the copyright line). Replace the demo with your own sims, and keep the rest.
+2. Copy the **starter kit** in [`template/`](template/) into the new repo's root. It contains `site/index.html` (a page skeleton with every section), `site/style.css`, `site/lib/nb.js`, `site/lib/toc.js`, `site/lib/theme.js`, a demo sim (`site/sims/demo_model.js`, `site/sims/demo.js`), a demo runner (`tools/run_demo.js`), the text-version builder (`tools/page_to_md.py`), the plain-English summary skeleton (`PLAIN_SUMMARY.md`), the Pages workflow (`.github/workflows/pages.yml`), the text-version check (`.github/workflows/text-version.yml`) and the two licence files (update the copyright line). Replace the demo with your own sims, and keep the rest.
 3. If you improve the format while building, change the template (this file and `template/`) in the new repo too, and add a line to "Changes to the template" at the bottom. Then the next perspective inherits the improvement.
 4. The page footer links to the template file in its repo.
 
@@ -146,6 +146,10 @@ The page is built for people, and an agent reads it poorly: the sims are code, t
 - **CI checks it.** `.github/workflows/text-version.yml` runs `python3 tools/page_to_md.py --check` on every push and fails if `PERSPECTIVE.md` is out of date. It does not block the Pages deploy.
 - Link it from the page footer ("Text version for agents and readers without a browser") and as the first row of the README's file table ("Agents: start here").
 
+### Plain-English summary (`PLAIN_SUMMARY.md`, required)
+
+`PERSPECTIVE.md` is complete and exact, but dense. Alongside it, ship **`PLAIN_SUMMARY.md`** at the repo root (copied from `template/PLAIN_SUMMARY.md` and filled in at wrap-up): a short, jargon-free explanation of what you set out to test, what happened in each test, and the bottom line for future researchers—written so a newcomer can understand the whole outcome in two minutes without decoding statistical shorthand or algorithm names. Link it near the top of `README.md` right next to `PERSPECTIVE.md`.
+
 ## 9. Navigation and layout
 
 - **☰ menu, top right**, fixed and reachable from anywhere (`lib/toc.js`). Its first entry is **"In short"**, which scrolls to the very top of the page. Headings are numbered, and every simulation is listed and marked **▶** so readers can jump straight to it. The menu closes on a click, a click outside, or Escape.
@@ -163,6 +167,7 @@ The page is built for people, and an agent reads it poorly: the sims are code, t
 ├── OPEN_PERSPECTIVE_TEMPLATE.md   # this file (copied forward, required)
 ├── template/                      # the starter kit (copied forward, required)
 ├── PERSPECTIVE.md                 # the text version for agents, generated from site/index.html (required)
+├── PLAIN_SUMMARY.md               # jargon-free human overview of what was tested and learned (required)
 ├── README.md                      # one screen: what it is, live link, file table, credits
 ├── LICENSE, LICENSE-DOCS.md
 ├── site/                          # deployed to GitHub Pages as is
@@ -188,7 +193,7 @@ The page is built for people, and an agent reads it poorly: the sims are code, t
 | 1. Pitch | Reads the idea and proposes a staged plan with whiff and kill rules | Brings the idea, approves the plan |
 | 2. Skeleton | Copies `template/`, fills the title block, In short, glossary and diagram | Checks the framing |
 | 3. Each stage | Pre-registers, builds the model and sim, tunes, freezes, evaluates, writes it up | Plays with the sim, asks questions, steers |
-| 4. Wrap-up | Writes the key takeaways and "What we learned", and updates the status and short answer | Decides when to stop |
+| 4. Wrap-up | Writes the key takeaways, "What we learned", and `PLAIN_SUMMARY.md`, and updates the status and short answer | Decides when to stop |
 | 5. Release | Checks phones and dark mode, checks the deploy, fills credits | Names, affiliations, release |
 
 Run `python3 tools/page_to_md.py` before every push so `PERSPECTIVE.md` matches the page. Push to `main` whenever a stage is ready, if the author allows it; the Pages deploy is the check. After each push, confirm that the Actions run for that commit succeeded.
@@ -199,6 +204,7 @@ Run `python3 tools/page_to_md.py` before every push so `PERSPECTIVE.md` matches 
 
 - [ ] `OPEN_PERSPECTIVE_TEMPLATE.md` and `template/` are in the repo
 - [ ] `PERSPECTIVE.md` is regenerated from the final page (`python3 tools/page_to_md.py --check` passes) and linked from the footer and README; every sim has `data-src` and every figure has an `md-only` description
+- [ ] `PLAIN_SUMMARY.md` is filled in using plain layman's terms (no jargon walls) and linked from `README.md`
 - [ ] Title is catchy and its subtitle is a plain question; tab title matches
 - [ ] In short, key takeaways, glossary, diagram, short answer and "What we learned" are present and agree with each other
 - [ ] Every stage has its "In one paragraph" box with an answer, a sim, things to try, folded details and a verdict box
@@ -217,5 +223,6 @@ Run `python3 tools/page_to_md.py` before every push so `PERSPECTIVE.md` matches 
 - 2026-12-04: First version, from *Five Fields in 2D* (Von Simmons with Claude Opus 5.5).
 - 2026-12-04: Added the light/dark toggle with a pixel-art icon under the ☰ button (`lib/theme.js`).
 - 2026-12-04: Added the required text version for agents, `PERSPECTIVE.md`, generated by `tools/page_to_md.py` and checked in CI.
+- 2026-12-05: Added the required jargon-free human summary, `PLAIN_SUMMARY.md` (and starter `template/PLAIN_SUMMARY.md`), from *Mode Switch in 2D* (Von Simmons with Gemini).
 
 *Template derived from Five Fields in 2D and Slugbot (Von Simmons and Claude Opus 5.5, 2026). CC BY 4.0.*
