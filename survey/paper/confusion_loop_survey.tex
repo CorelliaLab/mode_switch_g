@@ -1,0 +1,354 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,textwidth=6.5in,textheight=9.3in,top=0.75in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{color}
+\usepackage{fancyhdr}
+\usepackage{url}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+
+\setlength{\parskip}{2pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-1.6ex \@plus -.5ex \@minus -.2ex}{0.8ex}{\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.2ex \@plus -.4ex \@minus -.2ex}{0.5ex}{\normalfont\normalsize\bfseries}}
+\makeatother
+\setlength{\abovecaptionskip}{2pt}\setlength{\belowcaptionskip}{4pt}
+\setlength{\bibsep}{0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\thepage}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[L]{\footnotesize Perspective, December 5, 2026. Code and source: \url{https://github.com/CorelliaLab/mode_switch_g} (folder \texttt{survey}). Paper CC BY 4.0; code (reference checker) MIT.}}
+
+\newcommand{\q}[1]{``#1''}
+
+\title{\vspace{-0.5in}\textbf{When the World Breaks:\\ A Survey of Confusion-Driven Mode Switching,\\ Active Probing, and Non-Destructive Memory}}
+\author{%
+  Von Simmons\thanks{Independent researcher. Contact: open an issue at \url{https://github.com/CorelliaLab/mode_switch_g/issues}.}
+  \qquad
+  Gemini\thanks{Google DeepMind. AI collaborator: literature search, full-text reading (directly and via research subagents), DOI and title verification, drafting, and synthesis; medium reasoning effort.}
+}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{first}
+\vspace{-0.3in}
+
+\begin{abstract}
+\noindent
+Our companion study (\texttt{five\_fields}) tested a four-layer adaptive agent in small 2D worlds and found a sharp split: classic 1980s adaptive control already learned online---and even learned to steer around rocks once given a bump sensor---while every self-inferred memory bank failed, even where an oracle memory gained 60\% more food in foraging and cut return cost by 16\% after regime switches. The bottleneck was working out that the world had changed before the cost landed, made worse because exploitative actions hide changes elsewhere. That motivated a five-step \emph{confusion-driven learning loop}: (1)~exploit the current model; (2)~accumulate prediction error so brief disturbances are ignored; (3)~past a threshold, switch into active exploration and fast plasticity; (4)~archive the old model without erasing it; and (5)~settle back into exploitation and recall old models when prior regimes return. We surveyed 61 sources across control theory, robotics, non-stationary reinforcement learning, neuroscience, adaptive resonance theory, and dynamical systems theory (39 read in full, 2 in part, 19 at abstract/metadata level, 1 from memory with verified record), keeping authors' stated claims separate from our inferences. Every piece of the loop is mature on its own, and near-complete assemblies already exist---notably \texttt{MBCD}, \texttt{MOLe}, \texttt{ENA}, dual stochastic MPC, \texttt{COIN}, and chaotic-exploration robotics. None, however, combines reset-free online active probing with non-destructive model creation and recall without heavy offline priors, and each exposes a recurring failure mode: feedback loops mask world changes; standard CUSUM thresholds fail when error variance shifts; reset-dependent probes break on physical hardware; and dynamic effort rarely beats well-tuned simple learners when a dense teaching signal is available. We map how this reconciles with our Stage~6 bump-sensor pass, evaluate the dynamical-systems view of manifold collapse and positive-feedback escape, and specify a cheap pre-registerable 2D test designed to kill the loop if simpler drop-and-relearn or passive-bank alternatives match it.
+\end{abstract}
+
+\section{Introduction}
+
+This is the third Open Perspective in a series by Von Simmons written with an AI collaborator, following directly on \emph{Five Fields in 2D} (\texttt{five\_fields})~\cite{simmons2026fivefields}. That project started from a cross-field survey of robot plasticity and tested four proposed layers---a slow prior, a leaky fast adapter, a memory bank of contexts, and a hunger-driven learning gate---in pre-registered 2D simulations. Four leads came out of those small 2D worlds (treated here as leads, not facts about physical robots):
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}
+  \item The classic adaptive gradient learner already learned online, quickly and safely.
+  \item Memory would have paid substantially when the agent was \emph{told} its situation (+60\% food on returning seasons in foraging; 16\% lower return cost in Stage~6), yet every self-inferred memory bank failed (neural field, Bayesian bank, two-speed bank, winner-take-all switch).
+  \item The cost of a regime change landed immediately after the switch, before the agent had noticed---worsened because exploitative policies keep visiting old expectations and gather biased evidence.
+  \item In Stage~6 (cycling among wind, rocks, and both), adding a bump-sensor teaching signal let the \emph{same} classic gradient law cut rock contact by 70\% (7.2\% vs.\ 24\%) while keeping wind performance (+1\% cost), whereas layered memory again failed (61\% regime match; no return-cost gain).
+\end{enumerate}
+
+Those leads motivated a tighter architectural hypothesis: a \textbf{confusion-driven learning loop} with five steps:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}
+  \item \textbf{Exploit:} run the currently active model/policy with low or frozen plasticity.
+  \item \textbf{Confusion builds:} accumulate prediction error over time, filtering out brief disturbances (gusts, blights) from lasting world changes.
+  \item \textbf{Switch:} once accumulated confusion crosses a threshold, kick the agent out of exploitation into active exploration (probing) and high plasticity.
+  \item \textbf{Keep:} preserve the old model in long-term memory rather than overwriting it---while also asking whether the simpler \emph{drop-and-relearn} alternative (forgetting old models on a confirmed shift) already captures most of the benefit.
+  \item \textbf{Settle and recall:} as prediction error drops, settle back into exploitation, and recall an archived model rapidly if an earlier world returns.
+\end{enumerate}
+
+Behind this loop sits a speculative \textbf{dynamical systems intuition}: a lasting environmental change reshapes the coupled agent--environment manifold so that the old sensorimotor orbit is not merely perturbed, it is structurally destabilized (\q{blasted apart}). Positive feedback from accumulated confusion pushes the system out of the broken basin of attraction into an exploratory transient (\q{fog of war}), where plasticity carves a new stable orbit.
+
+Before running a single new simulation, this survey asks five grounding questions:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \item \textbf{Q1:} What already exists for each piece---change detection, triggered exploration, triggered plasticity, and non-destructive memory and recall?
+  \item \textbf{Q2:} Did each piece work according to its own authors, and what limits or unforeseen consequences did they report?
+  \item \textbf{Q3:} Has anyone already combined all five pieces, against what baselines, and did the combination work?
+  \item \textbf{Q4:} How does this literature connect to our \texttt{five\_fields} Stage~6 result?
+  \item \textbf{Q5:} What genuine gap remains, and what cheap test would kill the idea?
+\end{itemize}
+
+\noindent\textbf{Scope and honesty policy.} We prioritized robotics and control first, pulling in non-stationary reinforcement learning (RL), neuroscience, adaptive resonance theory (ART), and dynamical systems theory (DST) where they bear directly on the loop, including foundational work back to 1954--1961. We actively hunted for prior work that would make the loop \emph{not new}. Every source in \texttt{refs.bib} carries a \texttt{readstatus} tag (\texttt{full}, \texttt{partial}, \texttt{abstract}, or \texttt{memory}) audited in \texttt{REFERENCES\_AUDIT.md}; short verbatim phrases are enclosed in quotes (\q{like this}), and throughout we separate \emph{authors' reported claims} from \emph{our own inferences}.
+
+\section{Piece by Piece: What Exists and Where It Breaks (Q1 \& Q2)}
+
+\subsection{Step 2: Accumulated change and confusion detection}
+
+Sequential change-point detection (CPD) is a seventy-year-old discipline built precisely to separate brief noise from lasting shifts. Page's cumulative sum (CUSUM)~\cite{page1954} accumulates log-likelihood ratios (LLRs) $S_t = \max(0, S_{t-1} + \log [p_1(x_t)/p_0(x_t)])$ and raises an alarm when $S_t > h$; Lorden~\cite{lorden1971} proved CUSUM is asymptotically minimax-optimal for minimizing worst-case detection delay given a bound on average run length (ARL) between false alarms, and Basseville and Nikiforov~\cite{basseville1993} synthesized CUSUM, generalized likelihood ratio (GLR) tests, and residual generation for dynamical systems.
+
+Three modern papers read in full expose exactly where classical CPD breaks inside a closed-loop learning agent:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \item \textbf{Variance asymmetry breaks single thresholds.} Ahad, Davenport, and Xie~\cite{ahad2024} note that LLR-based CUSUM and GLR \q{are quick to react to changes but are not symmetric when both the mean and the variance of the signal change.} A single threshold tuned to catch a jump from low to high variance either misses the reverse switch or fires constant false alarms. Their Data-Adaptive Symmetric CUSUM (DAS-CUSUM) adds $D_{\text{KL}}(\theta_0, \hat{\theta}_t)$ estimated from a look-ahead window $w$ and succeeds on both synthetic streams and a real wheelchair pressure mat with sensor drift using one threshold. Its price is an unavoidable latency floor of $w$ samples ($w \ge 20$ in simulations; $w=300$ on the pressure mat) and an i.i.d.\ univariate Gaussian assumption~\cite{ahad2024}.
+  \item \textbf{Bayesian run-length tracking forgets past regimes.} Adams and MacKay's Bayesian Online Changepoint Detection (BOCPD)~\cite{adams2007} computes the exact causal posterior over current run length $r_t$ under a hazard function $H(\tau)$ and conjugate-exponential predictive models. It separates the changepoint engine from the data model cleanly, but assumes i.i.d.\ segments with independent post-change parameters (no memory of recurring regimes), requires hand-set priors and hazard rates, and carries linear cost: \q{The space- and time-complexity per time-step are linear in the number of data points so far observed}~\cite{adams2007}. Mahfoud, Alami, and Moulines~\cite{alami2023} extend restarted BOCPD to multinomial switching MDPs (\texttt{R-BOCPD-UCRL2}), proving controlled false-alarm rate $\le \delta$, order-optimal delay, and $\tilde{O}(\sqrt{T})$ regret tracking an oracle on synthetic tabular MDPs without knowing variation budgets. Yet the authors acknowledge their detector is \q{biased towards detecting change-points around which distributions change in a rather radical way}, triggers a global wipe of all state--action counts upon any single local shift, and was not tested on realistic environments~\cite{alami2023}.
+  \item \textbf{Return-only monitoring is slow and brittle.} Khomami and Vassileva~\cite{khomami2026} ask \q{when should a learning system stop trusting what it has learned?} and monitor multi-agent RL episodic returns with moving averages, exponential moving variance, and a Kolmogorov--Smirnov drift test (PPR). Even after tuning on a 2-agent particle task, PPR needed $\approx 250$ episodes ($\approx 6{,}250$ steps) to detect abrupt shifts while still logging 8--11 false alarms before the shift, and small hyperparameter tweaks caused either zero detections or 300 false alarms~\cite{khomami2026}.
+\end{itemize}
+
+\noindent\emph{Our inference.} Monitoring raw rewards or returns is far too slow and noisy for robotics; monitoring \emph{dynamics prediction residuals} is much faster (a few steps in \texttt{MBCD}~\cite{alegre2021}), but only when the dynamics model itself fits the nominal regime. When linear models misfit contact-rich dynamics, residual detectors fire constantly even under a fixed policy~\cite{vicco2026}. Worse, a good feedback controller actively \emph{masks} plant changes by canceling tracking error until saturation or an excitation reveals them---the exact phenomenon we saw in \texttt{five\_fields} Stage~2 and foraging~\cite{simmons2026fivefields}.
+
+\subsection{Step 3a: Triggered exploration and active probing}
+
+Control theory recognized the masking problem six decades ago. Feldbaum~\cite{feldbaum1960} introduced \emph{dual control}: every input to an uncertain system simultaneously directs the state (exploitation) and probes unknown parameters (exploration). Bar-Shalom and Tse~\cite{barshalom1974} formalized when this dual effect exists and why certainty-equivalence (CE) separation fails when future uncertainty depends on current actions. As Meijer and Rantzer summarize: \q{Feldbaum emphasized that learning often needs to be active: Without probing, you will not learn how the system responds}~\cite{meijer2026}.
+
+Four lines of work show both the power and the harsh computational limits of active probing:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \item \textbf{Dual Stochastic MPC.} Mesbah's survey~\cite{mesbah2018} contrasts \emph{implicit dual control} (approximating Bellman's stochastic dynamic program over Bayesian hyperstates) with \emph{explicit dual control} (adding persistent-excitation constraints or Fisher-information / optimal experiment design terms to MPC). Standard MPC fails here: \q{The MPC framework, however, cannot actively learn about the system uncertainty}~\cite{mesbah2018}. Yet naive cautious control suffers \emph{turn-off} (driving inputs toward zero as uncertainty grows, starving information), CE control suffers \emph{bursting}, implicit dual control faces exponential hyperstate growth, and explicit dual control methods \q{cannot guarantee improvement in the control performance} and remain \q{largely at its infancy} in real deployments (in one industrial distillation trial, unmodeled input--disturbance correlation caused explicit OED to identify completely wrong models)~\cite{mesbah2018}.
+  \item \textbf{Dual MPC with discrete modes.} Arcari et al.~\cite{arcari2020} split the MPC horizon into a short branching dual tree ($L$ steps over $n_m$ discrete modes and $N_s$ parameter samples) followed by an exploitation tail. On a simulated Cessna aircraft with a 75\% elevator gain fault at step $k=20$, dual MPC automatically injected a probing maneuver at $k=40$ (when an upcoming altitude step entered the horizon), collapsing nominal-mode probability in one step and tracking cleanly, whereas passive CE-MPC failed to excite in advance and saturated. Limits: the tree grows as $(N_s n_m)^L$ (tested only with $L=1, n_m=2, N_s=2$), requires full state observation and a known finite mode set, and had to \q{heuristically cap the probability of each mode, as well as the variance of the parameter estimate} so long runs would not freeze adaptability~\cite{arcari2020}.
+  \item \textbf{Minimax dual control and non-identifiability.} Meijer and Rantzer~\cite{meijer2026} review LQR regret rates and minimax zero-sum dual control, noting a sharp phase transition: \q{if the optimal controller makes essential parameters nonidentifiable, which is often the case, then exploration needs to drive the system away from optimality with higher regret as a result} ($\sqrt{T}$ rather than $\log T$). A randomized minimax controller restores convexity via SDP and probes for a single step on 2-state benchmarks, but is currently restricted to single-input linear systems with known $A$ and full state feedback, and the authors caution that much more analysis is needed before generalizing~\cite{meijer2026}.
+  \item \textbf{Active inference and neuromodulatory disengagement.} In discrete-time Active Inference~\cite{lanillos2021}, minimizing Expected Free Energy (EFE) balances extrinsic utility against epistemic information gain, enabling single-trial Mountain Car and fast Ant Maze exploration in simulation. Yet continuous-time AIF biases internal beliefs toward the goal, so \q{the sensory prediction errors in the free-energy can increase due to a changing goal for the robot manipulator and not necessarily due to a faulty sensor}~\cite{lanillos2021}; principled balancing of intrinsic versus extrinsic value remains open. From neuroscience, Aston-Jones and Cohen's Adaptive Gain Theory~\cite{astonjones2005} proposes that falling long-term utility (tracked by ACC/OFC) shifts the locus coeruleus (LC) from phasic bursts (exploitation) to elevated tonic norepinephrine (NE), driving \q{disengagement from the current task and a search for alternative behaviors (exploration)}. Crucially, they note a positive-feedback transient: tonic disengagement \q{may transiently accelerate a current reduction in utility by further degrading performance in the current task}---kicking the agent decisively out of a failing mode---though they candidly note the tonic-exploration claim had not yet been formally proved optimal~\cite{astonjones2005}.
+\end{itemize}
+
+\subsection{Step 3b: Triggered plasticity and adaptive learning rates}
+
+Turning plasticity up when surprise spikes and down when predictions hold is one of the best-studied motifs across psychology, ML, and neuroscience. Pearce and Hall~\cite{pearcehall1980} scaled Pavlovian associability by recent prediction error; Sutton's Incremental Delta-Bar-Delta (IDBD)~\cite{sutton1992} derived per-weight meta-gradient step-size adaptation, cutting mean-squared error by roughly 60\% on drifting linear tracking tasks (3.5 to 1.5) while converging on near-optimal learning rates---though limited to linear units and still vulnerable to instability at large meta-step sizes~\cite{sutton1992}.
+
+Neuroscience supplies a remarkably consistent computational picture of how surprise gates plasticity:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \item \textbf{Expected vs.\ unexpected uncertainty.} Yu and Dayan~\cite{yudayan2005} formalized acetylcholine (ACh) as expected uncertainty (known cue unreliability) and NE as unexpected uncertainty (unsignaled context switches). Crucially, ACh prevents noise from triggering false switches: \q{the threshold for NE that determines whether or not the context should be assumed to have changed is set monotonically by the level of ACh}~\cite{yudayan2005}. Follow-up models framed phasic NE as a network reset~\cite{bouretsara2005} or neural interrupt~\cite{dayanyu2006}. Yet Yu and Dayan note that the line between expected and unexpected uncertainty is theoretically blurred, and their approximate algorithm resets into a fixed 10-trial passive window without motor exploration or long-term context recall~\cite{yudayan2005}.
+  \item \textbf{Volatility and change-point learning rates.} Behrens et al.~\cite{behrens2007} showed human learning rates track environmental volatility in ACC. Nassar et al.~\cite{nassar2010,nassar2012} derived a reduced Bayesian delta rule with learning rate $\alpha_t = \tau_t + (1-\tau_t)\Omega_t$, where $\Omega_t$ is change-point probability (CPP) and $\tau_t$ is relative uncertainty (RU). In human pupillometry ($n=30$ plus $n=22$ causal study), \q{Brief changes in pupil diameter reflected assessed instabilities in a process that generated noisy data}, tracking $\Omega_t$ ($p<0.001$), while baseline pupil tracked $\tau_t$ ($p<0.05$); task-irrelevant auditory arousal switches causally boosted learning rate by $+0.113$ ($p<0.01$) when baseline pupil was low~\cite{nassar2012}. However, the model assumes known noise variance and discards all prior beliefs whenever $\Omega_t \to 1$.
+  \item \textbf{Metaplastic cascade + surprise, Active Inference LC, and deep-RL resets.} Iigaya~\cite{iigaya2016} combined cascade metaplastic synapses (which stabilize slowly over repeated experience) with a surprise detector that temporarily boosts plasticity upon unexpected errors, matching human volatility adaptation without estimating volatility explicitly---but overwriting old contingencies rather than storing them. Sales et al.~\cite{sales2019} drove LC feedback from State-Action Prediction Error (SAPE) in discrete Active Inference, lowering a Dirichlet concentration decay parameter $\alpha$ when SAPE spikes so the model forgets stale priors and explores, reproducing phasic and tonic LC physiology as \q{an emergent property of the model rather than a dichotomy imposed by design}---again via destructive forgetting of a single model~\cite{sales2019}. In deep RL, Dohare et al.~\cite{dohare2024} documented progressive \emph{loss of plasticity} under continual learning, and Nikishin et al.~\cite{nikishin2022} diagnosed \emph{primacy bias} (\q{a tendency to overfit initial experiences that damages the rest of the learning process}), boosting Atari~100k IQM from 0.380 to 0.478 and DMC pixel IQM from 569 to 762 by periodically reinitializing network layers while keeping the replay buffer. Yet those resets run on a blind fixed schedule, assume stationary tasks (replaying an unfiltered buffer after a regime shift would re-poison the agent), and cause \q{brief collapses in performance induced by resetting [that] may be undesirable from a regret minimization perspective}~\cite{nikishin2022}.
+\end{itemize}
+
+\subsection{Steps 4 and 5: Non-destructive long-term memory, model banks, and recall}
+
+Four distinct communities have built multi-model memories that preserve old knowledge instead of overwriting it:
+
+\textbf{Multiple-Model Adaptive Control (MMAC).} Narendra and Balakrishnan~\cite{narendra1997} combined fixed and adaptive models to speed up transient response; Morse~\cite{morse1996} and Hespanha, Liberzon, and Morse~\cite{hespanha2003} built deterministic supervisory control where \q{controller selection is carried out by means of logic-based switching rather than continuous tuning}, using integral error monitors with dwell-time or scale-independent hysteresis to prevent chattering and avoid the loss-of-stabilizability trap of convex reparameterization. Anderson et al.~\cite{anderson2000} proved using the Vinnicombe $\nu$-gap metric and Zames $\epsilon$-entropy that finite controller coverings exist for compact parametric sets and band-/time-limited uncertainty, but \emph{do not exist} for unrestricted $H_\infty$ balls, and noted it remains open to \q{find a computationally efficient method to determine such a finite set, so that the number of models needed is not overly conservative}~\cite{anderson2000}. Fekri, Athans, and Pascoal's Robust MMAC (RMMAC)~\cite{fekri2006} paired mixed-$\mu$ local compensators with Kalman filters placed via Baram Proximity Measures (BPM), outperforming a single global robust compensator across slow parameter shifts---yet revealed three harsh failure modes: (i)~BPM \q{cannot be defined or calculated for open-loop unstable plants}; (ii)~forcing a mismatched controller for 2.6--3.4\,s drove 1/10 to 10/10 runs permanently unstable; and (iii)~when true disturbance intensity jumped $100\times$, RMMAC suffered \q{model-identification confusion} until augmented with duplicate intensity hypotheses (RMMAC/XI)~\cite{fekri2006}. Kuipers and Ioannou's Adaptive Mixing Control (AMC)~\cite{kuipers2010} replaced discontinuous switching with smooth controller mixing and survived the $100\times$ off-nominal disturbance where RMMAC broke, but its authors note it \q{may not be able to respond to dramatic changes in the plant as rapidly as switching-based adaptive control schemes can}~\cite{kuipers2010}. Crucially, classical MMAC uses a \emph{pre-designed offline bank} and relies on passive exogenous excitation.
+
+\textbf{Sensorimotor modularity and contextual inference.} Wolpert and Kawato~\cite{wolpert1998} and Haruno, Wolpert, and Kawato~\cite{haruno2001} paired forward predictors with inverse controllers in \texttt{MOSAIC}: prediction-error responsibilities blend commands and gate module updates, while HMM-MOSAIC adds temporal persistence. Yet Gradient-MOSAIC \q{did show occasional inappropriate spikes even though the learning parameter was carefully chosen}, the module count $n$ is fixed, and \q{Extrapolation outside the tetrahedron is likely to produce poorer performance}~\cite{haruno2001}. Pearson and Platt~\cite{pearson2013} linked ACC/CGp error accumulation with multiple-controller architectures conceptually. Three Bayesian nonparametric cognitive models removed the fixed-$n$ barrier:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \item \textbf{Latent-cause inference}~\cite{gershman2010,gershman2017} uses a time-sensitive Chinese Restaurant Process (ddCRP) prior so prediction error plays a dual role---teaching weights vs.\ segmenting a new latent cause. Gershman et al.~\cite{gershman2017} predict \q{an intermediate `sweet spot' for extinction learning where the prediction errors are large enough to induce considerable weight change but small enough to avoid inferring a new latent cause}, unifying reconsolidation, spontaneous recovery, and renewal, though tested purely via qualitative Pavlovian simulations with no control loop.
+  \item \textbf{Task-set clustering}~\cite{collins2013} couples a CRP model with a two-loop corticostriatal network (including a PFC--STN conflict brake delaying motor execution during ambiguity) and confirms in human experiments ($N=33, 35$) spontaneous clustering and negative transfer on partially overlapping contexts---while explicitly noting they \q{assume a stable environment with nonvarying associations between contexts and task-sets}~\cite{collins2013}.
+  \item \textbf{\texttt{COIN}}~\cite{heald2021} applies a sticky HDP-HMM switching linear-Gaussian model to human force-field manipulation ($n=40$ on a vBOT robotic manipulandum), showing that \q{memory creation, updating and expression are all controlled by a single computation} and separating \q{creating and updating memories (proper learning) and by changing how existing memories are differentially expressed (apparent learning)}. \texttt{COIN} beat dual-rate models by $\Delta\text{BIC}>300$ on spontaneous and evoked recovery, yet operates on 1D scalar perturbations with passive trial-by-trial updates and no active exploration policy~\cite{heald2021}.
+\end{itemize}
+
+\textbf{Adaptive Resonance Theory (ART) and Policy Libraries.} Carpenter and Grossberg's ART~1~\cite{carpenter1987} framed the stability--plasticity dilemma directly: an orienting subsystem resets mismatched categories and allocates uncommitted nodes on the fly when similarity falls below vigilance $\rho$, while resonant templates adapt without erasing older codes. Extensions such as TD-FALCON~\cite{tan2008} bring ART to RL. Yet Brito da Silva, Elnabarawy, and Wunsch's comprehensive survey~\cite{britodasilva2019} documents three persistent headaches: \q{the problem of choosing the number of clusters is traded for the problem of choosing the vigilance value}; online ART is strongly order-dependent; and winner-take-all selection \q{can sometimes lead to category proliferation} (explicitly noted for TD-FALCON). Moreover, standard ART vigilance tests single-sample mismatch rather than temporally accumulated confusion, and motor exploration stays decoupled ($\epsilon$-greedy). Finally, Rosman, Hawasly, and Ramamoorthy's \emph{Bayesian Policy Reuse} (BPR)~\cite{rosman2016} maintains an immutable offline policy library and selects policies via belief-driven acquisition rules (e.g., BPR-EI), converging in $\sim$15 episodes across 68 tasks because \q{BPR can make global updates over the policy space}---but it assumes a fixed offline library, zero online policy plasticity, and stationary within-trial tasks (pure Bayes posteriors lock to entropy 0 without external resets)~\cite{rosman2016}. Khetarpal et al.'s Continual RL survey~\cite{khetarpal2022} reinforces the fragmentation: modularity suffers a \q{chicken and egg} coupling when learning modules and routing jointly, oracle-free CPD methods \q{generally tend to be reactive to a changing distribution rather than proactive}, and most continual RL work relies on one-pass train/test splits where an agent has no reward evidence that old tasks will ever return.
+
+\section{Who Already Combined the Loop? A Novelty Stress-Test (Q3)}
+
+The short, candid answer to Question~3 is: \textbf{the five-step loop is not new in concept, and several systems already assemble three, four, or nearly all five pieces.} Table~\ref{tab:coverage} maps the 12 closest integrated architectures onto the five steps, and Table~\ref{tab:evidence} records the empirical evidence, baselines, and author-reported limits for 21 key studies across the survey.
+
+\begin{table}[t]
+\centering\scriptsize
+\caption{Coverage of the five-step confusion-driven loop across the closest integrated architectures (our mapping from the sources read). $\checkmark$ = explicit mechanism; $\sim$ = partial, fixed-bank, continuous, or heuristic; $\times$ = absent. \emph{HW} = physical robot or human manipulandum test; \emph{Off.\ Prior} = relies on offline sim/meta-train prior (*ENA needs no offline prior but requires simulator resets).}
+\label{tab:coverage}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.75cm}cccccccc}
+\toprule
+\textbf{System / Paper} & \textbf{1.\ Expl.} & \textbf{2.\ Det.} & \textbf{3a.\ Probe} & \textbf{3b.\ Plast.} & \textbf{4.\ Keep} & \textbf{5.\ Recall} & \textbf{HW?} & \textbf{Off.\ Prior?} \\
+\midrule
+RL-CD~\cite{dasilva2006} & $\checkmark$ & $\checkmark$ & $\times$ & $\sim$ & $\checkmark$ & $\checkmark$ & $\times$ & No \\
+Context-QL~\cite{padakandla2020} & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\checkmark$ & $\sim$ (seq.) & $\times$ & No \\
+MBCD~\cite{alegre2021} & $\checkmark$ & $\checkmark$ & $\times$ & $\sim$ & $\checkmark$ & $\checkmark$ & $\times$ & No \\
+MOLe~\cite{nagabandi2019} & $\checkmark$ & $\sim$ & $\times$ & $\sim$ & $\sim$ & $\checkmark$ & $\times$ & Yes (MAML) \\
+R-BOCPD-UCRL2~\cite{alami2023} & $\checkmark$ & $\checkmark$ & $\checkmark$ (rst) & $\checkmark$ (rst) & $\times$ & $\times$ & $\times$ & No \\
+ENA~\cite{vicco2026} & $\checkmark$ & $\checkmark$ & $\sim$ (chirp) & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ & No* \\
+Dual SMPC~\cite{arcari2020} & $\checkmark$ & $\sim$ & $\checkmark$ & $\times$ & $\sim$ (fix) & $\sim$ & $\times$ & Yes (modes) \\
+RMMAC/XI~\cite{fekri2006} & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\sim$ (fix) & $\checkmark$ & $\times$ & Yes (LNARC) \\
+RTE / APROL~\cite{chatzilygeroudis2018,kaushik2020} & $\checkmark$ & $\sim$ & $\sim$ (UCB) & $\sim$ (GP) & $\sim$ (fix) & $\sim$ & $\checkmark$ & Yes (MAP-E) \\
+COIN~\cite{heald2021} & $\checkmark$ & $\checkmark$ & $\times$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ (vBOT) & No \\
+Steingrube~\cite{steingrube2010} & $\checkmark$ & $\sim$ & $\checkmark$ (chaos) & $\sim$ (1D) & $\sim$ (UPO) & $\sim$ & $\checkmark$ & No \\
+Shim \& Husbands~\cite{shim2015} & $\checkmark$ & $\sim$ (perf.) & $\checkmark$ (chaos) & $\checkmark$ (warp) & $\times$ & $\times$ & $\times$ & No \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Four clusters come closest to the full loop, and each fails or pays a revealing price at a different seam:
+
+\textbf{1.\ Non-stationary RL with CPD and policy banks (\texttt{RL-CD}, \texttt{Context-QL}, \texttt{MBCD}, \texttt{MOLe}).}
+da Silva et al.'s \texttt{RL-CD}~\cite{dasilva2006} tracked an exponential moving average of prediction quality across tabular partial models, spawning a new model when all fell below $E_{\min}$ and recalling old ones when contexts returned---beating Q-learning and Prioritized Sweeping on ball-catching and traffic lights, but failing under rapid switches (\q{Experimental results show that RL-CD performs worse in these cases}), being \q{more susceptible to noise} than soft-blended MMRL~\cite{dasilva2006}, and over-creating models in later benchmarks~\cite{padakandla2020}. Padakandla et al.'s \texttt{Context-QL}~\cite{padakandla2020} paired a threshold-free Dirichlet permutation changepoint test (ODCP) with separate Q-tables and explicitly recognized why passive policies fail: \q{a sampling mechanism needs to explore actions other than the optimal action in order to detect changes}. Yet it used persistent $\epsilon$/UCB exploration rather than triggered probing, and crucially assumed \q{the pattern of model change(s) is also known}---so a single false alarm permanently misindexes recall~\cite{padakandla2020}.
+
+Alegre, Bazzan, and da Silva's \texttt{MBCD}~\cite{alegre2021} is the cleanest continuous-control representative of Steps~1, 2, 4, and~5: it runs multivariate CUSUM over log-likelihood ratios of probabilistic neural dynamics ensembles (including a synthetic \texttt{new} context shifted by $\delta\sigma$), creates fresh ensembles and buffers on novel regimes, and immediately recalls stored SAC policies upon recurrence---tracking a zero-delay oracle on rapidly switching Half-Cheetah and beating MBPO, SAC, and meta-RL (GrBAL/ReBAL). Its gaps are explicit: \texttt{MBCD} does \emph{no} triggered active probing (relying on SAC's baseline entropy), assumes diagonal Gaussian transition--reward distributions, requires a warm-up period in each new context (\q{Assuming a warm-up period where the agent is allowed to operate within each newly-encountered context is a common assumption}), and copies the prior policy verbatim on novelty~\cite{alegre2021}. Nagabandi, Finn, and Levine's \texttt{MOLe}~\cite{nagabandi2019} combines MAML meta-learned dynamics with an online CRP EM mixture and MPC, beating single-model continued adaptation by 200\% on recurring normal-vs.-crippled 6-legged crawler phases, but requires offline meta-training over a task distribution, assumes a known reward function, uses one E--M step per timestep (\q{a crude simplification}), and includes no active probing~\cite{nagabandi2019}.
+
+\textbf{2.\ The closest 5-step assembly in RL: \texttt{ENA}.}
+Vicco Zarate and Vicco's Evolutionary Neuroplastic Agent (\texttt{ENA}, Nov.\ 2026)~\cite{vicco2026} independently arrives at almost the exact five-step architecture: (1)~exploit the highest-Trust specialist; (2)~detect physics shifts via Predictive-Mixture CUSUM on ridge transition models (CartPole) or a 64-step wavelet \emph{chirp} probe (HalfCheetah); (3)~drive search effort, mutation noise, and rollout horizon via a failure-gated \emph{Plasticity} controller $P=f(R)$; (4)~freeze verified elites in a physics-indexed \emph{Hall of Fame} (HoF); and (5)~recall frozen gladiators via Bayesian Policy Reuse with Fixed-Share belief mixing. On CartPole, \texttt{ENA-Combined} reached 83.9\% test reliability and 98.6\% Jupiter retention (vs.\ PPO 4.3\%, SAC-Discrete 10.5\%, DQN 19.9\%). Yet the authors' remarkably honest negative findings are a goldmine for our survey:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \item \q{On HalfCheetah, the transition models misfire}---confirming 26.3 spurious changes and 21.8 niches across 30/30 seeds even under a single fixed gait, forcing a hand-designed 64-step chirp probe~\cite{vicco2026}.
+  \item Candidate evaluations and chirps consume $\sim$80--85\% of all environment steps and require a \emph{resettable copy} of current physics (blocking non-resettable physical robots).
+  \item \texttt{ENA} adapted $2\times$--$8\times$ slower than PPO on CartPole and achieved far lower test returns than SAC on 4 of 5 HalfCheetah environments (e.g., 2,000 vs.\ 4,353 on Earth; 1,773 vs.\ 10,146 on Mars), beating SAC only on Heavy-Rough (+1,116) while dominating retention (115.6\% vs.\ 34.4\%).
+  \item Most tellingly, the authors report: \q{Whether scaling search effort dynamically with failure outperforms distributing identical effort uniformly across iterations remains an open empirical question}~\cite{vicco2026}.
+\end{itemize}
+
+\textbf{3.\ Reset-free physical-robot damage recovery (\texttt{RTE} and \texttt{APROL}).}
+Chatzilygeroudis, Vassiliades, and Mouret's \texttt{RTE}~\cite{chatzilygeroudis2018} and Kaushik, Desreumaux, and Mouret's \texttt{APROL}~\cite{kaushik2020} are the strongest physical-robot demonstrations we found (real 18-DOF hexapods recovering from missing or blocked legs in obstacle arenas without resets, reaching 88\% of intact capability in \texttt{APROL}). Both sidestep online model discovery by running 300k--500k MAP-Elites evaluations in an offline dynamics simulator to build behavior repertoires, then fitting online Gaussian Process residual models (selected via UCB1 in \texttt{APROL}). Both papers state their limits plainly: \texttt{RTE} \q{chooses the optimal action for the damaged robot among the actions that were found offline with a different model} and \q{the computational complexity of the prediction of the GPs is cubic in the number of samples}, capping lifelong runs to a few hundred episodes~\cite{chatzilygeroudis2018}; \texttt{APROL} notes \q{the effectiveness of the adaptation process depends critically on the difference between the prior and the reality} and assumes a single stationary situation per mission unless windowed~\cite{kaushik2020}.
+
+\textbf{4.\ Control, neuroscience, and chaotic robotics.}
+Dual SMPC~\cite{arcari2020} combines active probing with discrete modes but uses a fixed offline mode bank; \texttt{COIN}~\cite{heald2021} unifies creation, updating, and recall but lacks active probing; \texttt{R-BOCPD-UCRL2}~\cite{alami2023} triggers exploration and plasticity on detected shifts but wipes memory on every alarm; and chaotic-exploration robotics~\cite{steingrube2010,shim2015} executes Steps~1--3 on physical or embodied dynamics without a long-term discrete recall bank.
+
+{\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.95cm}>{\raggedright\arraybackslash}p{2.30cm}>{\raggedright\arraybackslash}p{1.85cm}>{\raggedright\arraybackslash}p{1.85cm}>{\raggedright\arraybackslash}p{2.85cm}>{\raggedright\arraybackslash}p{2.85cm}>{\raggedright\arraybackslash}p{0.65cm}}
+\caption{Evidence comparison table for 21 key studies (grouped in 19 rows) across all tracks. Results and limits reflect authors' own reports (distinguished from our synthesis in the text). Read status: \texttt{full}.}
+\label{tab:evidence}\\
+\toprule
+\textbf{Source} & \textbf{Method} & \textbf{Task \& Sim/HW} & \textbf{Baselines} & \textbf{Author-reported result} & \textbf{Author-reported limits} & \textbf{Read} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Source} & \textbf{Method} & \textbf{Task \& Sim/HW} & \textbf{Baselines} & \textbf{Author-reported result} & \textbf{Author-reported limits} & \textbf{Read} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{7}{r}{\emph{Continued on next page}} \\
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+
+Ahad et al.\ 2024~\cite{ahad2024} & DAS-CUSUM (look-ahead KL-symmetrized CUSUM) & Sim Gaussian streams; real wheelchair pressure-mat data & CUSUM, adaptive CUSUM, GLR & Single threshold detects bidirectional mean+variance shifts; 0 false alarms on pressure mat with drift. & Minimum latency floor $w$ ($w\ge 20$ sim; $w=300$ real); i.i.d.\ univariate Gaussian theory; no closed-form $w^*$. & \texttt{full} \\
+
+Mahfoud et al.\ 2023~\cite{alami2023} & R-BOCPD-UCRL2 (per-$(o,a)$ multinomial R-BOCPD + restart) & Sim tabular switching MDPs ($O\le 16, A\le 20$) & SWUCRL2, SW\-UCRL2-CW, Restarted \& Vanilla UCRL2, Oracle & Tracks oracle across 4 sizes; proves $\tilde{O}(\sqrt{T})$ regret and FAR $\le \delta$ without variation budgets. & Biased toward radical TV shifts; global wipe on local shift; finite tabular MDPs; not tested on realistic envs. & \texttt{full} \\
+
+Khomami \& Vassileva 2026~\cite{khomami2026} & PPR (SMA + EMV + KSWIN on episodic returns) & Sim 2-agent MPE Speaker--Listener (MADDPG, 3 seeds) & SMA+KSWIN, Raw+KSWIN (ablations only) & 3/3 shift detections vs.\ 1/3 raw; cuts pre-shift false alarms from $\sim$300 to 8--11. & $\sim$250-ep ($\sim$6.2k-step) delay; high seed variance; brittle tuning; post-hoc only (no adaptation loop). & \texttt{full} \\
+
+Arcari et al.\ 2020~\cite{arcari2020} & Dual SMPC (branching dual horizon + exploitation tail) & Sim Cessna pitch/altitude with 75\% gain fault (2 modes) & Passive adaptive CE-MPC & Probes at $k=40$ when ref.\ enters horizon; identifies fault in 1 step; avoids saturation. & Tree scales $(N_s n_m)^L$; full noise-free state; known finite modes; heuristic 0.05 floor \& variance cap. & \texttt{full} \\
+
+Meijer \& Rantzer 2026~\cite{meijer2026} & Minimax randomized dual control (Gram matrix + SDP) & Sim 2-state ARMAX (white \& colored noise) & CEC-LQR (Jedra \& Proutiere), wRLS CE-LQR & Stabilizes NMP \& colored-noise plants with 1 probing step; faster regulation than CEC/wRLS. & Single-input known-$A$ full-state LTI only; conservative under white noise; no constraint handling. & \texttt{full} \\
+
+Fekri et al.\ 2006~\cite{fekri2006} & RMMAC / RMMAC-XI (mixed-$\mu$ LNARCs + BPM KFs + PPE) & Sim 2-cart mass-spring-damper ($k_1$ drift, $\Xi$ jump) & GNARC (global robust), oracle LNARC, switched RMMAC & 2--5$\times$ lower output RMS than GNARC; tracks slow $k_1(t)$; RMMAC/XI survives $100\times$ $\Xi$ jump. & No global stability proof; BPM undefined for unstable plants; 2.6--3.4\,s mismatch blows up; passive PE only. & \texttt{full} \\
+
+Kuipers \& Ioannou 2010~\cite{kuipers2010} & Adaptive Mixing Control (overlapping $\Omega_i$ + smooth mixing) & Sim 1st-order + Fekri 2-cart MSD (nominal \& $100\times$ dist.) & APPC, RMMAC, hysteresis SAC, Q- vs.\ output-blending & Survives $100\times$ off-nominal disturbance where RMMAC fails; smooth transients; global stability proof. & Slower than switching on dramatic changes; Q-blending bursted in sim; trial-and-error tuning; known $\Omega$. & \texttt{full} \\
+
+Sutton 1992~\cite{sutton1992} & IDBD (per-weight meta-gradient learning-rate adaptation) & Sim 20-input linear drifting tracking task & Ordinary LMS across learning rates & Cuts asymptotic MSE $\sim$60\% (3.5 to 1.5); recovers optimal $\alpha\approx 0.13$ for relevant inputs, $<0.007$ irrelevant. & Linear single unit only; unstable at large meta-step sizes; no context memory or exploration. & \texttt{full} \\
+
+Yu \& Dayan 2005~\cite{yudayan2005} & Single-hypothesis Bayes (ACh expected, NE unexpected unc.) & Sim multi-cue Posner \& cue-shift; qualitative rat match & Exact Bayes, bottom-up Bayes, ACh/NE depletions & Matches exact Bayes; ACh sets NE switch threshold; replicates lesion rescue \& idazoxan shift speedup. & Expected vs.\ unexpected line blurred; passive 10-trial reset window; no motor control or context recall. & \texttt{full} \\
+
+Nassar et al.\ 2012~\cite{nassar2012} & Reduced Bayesian delta rule ($\alpha_t = \tau_t + (1-\tau_t)\Omega_t$) & Human predictive inference + 120\,Hz pupil ($n=30+22$) & Confound regressions; true vs.\ fit hazard $H$ & Pupil change tracks CPP ($p<0.001$); baseline tracks RU ($p<0.05$); auditory switch raises LR $+0.113$ ($p<0.01$). & Indirect LC proxy; zero-error pupil spikes unexplained; known noise SD; discards history at change points. & \texttt{full} \\
+
+Sales et al.\ 2019~\cite{sales2019} & SAPE-driven LC Active Inference (dynamic Dirichlet decay $\alpha$) & Sim 6-state Go/No-Go reversal \& 3-arm explore/exploit & Fixed-$\alpha$ AI ($\alpha \in \{2,16,32\}$) & Emergent phasic+tonic LC bursts; matches/beats best fixed $\alpha$ in volatile, stable \& random switches. & Destructive forgetting (no recall); predicts reward-omission LC burst (conflicting with rats); offline $m$ fit. & \texttt{full} \\
+
+Nikishin et al.\ 2022~\cite{nikishin2022} & Periodic network-head weight resets + preserved replay buffer & Sim Atari 100k (26 games) \& DMC (10 state, 19 pixel) & SPR, SAC, DrQ, L2, dropout, replay-ratio ablations & Atari IQM 0.380$\to$0.478; DMC state 501$\to$656; pixel 569$\to$762; prevents RR=256 collapse (39$\to$520). & Stationary tasks only; blind fixed schedule; brief post-reset drops; requires preserved replay buffer. & \texttt{full} \\
+
+Haruno et al.\ 2001~\cite{haruno2001} & MOSAIC / HMM-MOSAIC (paired fwd/inv models + RP) & Sim planar arm manipulating 3--4 switched $(M,B,K)$ objects & Gomi--Kawato MoE; Gradient- vs.\ HMM-MOSAIC & Cue+error switching; HMM-MOSAIC cuts error ratio to 0.32--0.44; generalizes inside 4-object convex hull. & Fixed $n$; Gradient-MOSAIC had spurious spikes; batch EM linear assumption; extrapolation outside hull open. & \texttt{full} \\
+
+Heald et al.\ 2021~\cite{heald2021} & COIN (sticky HDP-HMM switching state-space + particle learning) & Human vBOT curl-field arm exp.\ ($n=40$) + published sims & Dual-rate (Smith), 3-state, zero-asymptote decay & Beats dual-rate ($\Delta\text{BIC}>300$); unifies savings, evoked recovery \& graded updating via proper vs.\ apparent learning. & 1D scalar states; passive trials (no exploration); poor recovery of $\alpha, \sigma_a, \rho$; lost in 2/8 subjects/group. & \texttt{full} \\
+
+Alegre et al.\ 2021~\cite{alegre2021} & MBCD (MCUSUM on 5-MLP ensemble + SAC + policy bank) & Sim Continuous Maze \& MuJoCo Half-Cheetah (wind/joints) & MBPO, SAC, Oracle, GrBAL, ReBAL, MBCD+MPC & Instant switch detection; tracks oracle on 25-step switches; recalls policies without forgetting; beats meta-RL. & Needs warm-up per new context; diagonal Gaussian assumption; no active probing; copies prior policy on novelty. & \texttt{full} \\
+
+Nagabandi et al.\ 2019~\cite{nagabandi2019} & MOLe (MAML dynamics prior + online CRP EM + shooting MPC) & Sim MuJoCo Half-Cheetah (slopes/faults) \& 6-leg Crawler & $k$-shot meta, continued meta, fixed/online MBRL & Discovers and recalls regimes every 500 steps; beats continued meta by 200\% on final normal crawler phase. & Needs offline meta-training and known reward; 1 E--M step/step (\q{crude}); unbounded task memory; no probing. & \texttt{full} \\
+
+Vicco Zarate \& Vicco 2026~\cite{vicco2026} & ENA (PM-CUSUM / 64-step chirp + failure Plasticity + HoF + BPR) & Sim CartPole-v1 \& HalfCheetah-v5 (3 train, 5 frozen test) & Ablations; PPO, SAC, DQN (equal step budget) & CartPole test 83.9\% (Jupiter ret.\ 98.6\% vs.\ PPO 4.3\%); HalfCheetah ret.\ 115.6\% vs.\ SAC 34.4\%. & Linear detector fails 30/30 HalfCheetah seeds; needs resets (85\% steps); slower than PPO; $\ll$ SAC return; dynamic effort unproven. & \texttt{full} \\
+
+Chatzilyger\-oudis 2018~\cite{chatzilygeroudis2018}; Kaushik 2020~\cite{kaushik2020} & RTE / APROL (offline MAP-Elites prior(s) + online GP + MCTS/A*) & Sim wheeled, arm, hexapod + \textbf{physical 18-DOF hexapod} & MCTS no-GP, GP-TEXPLORE, single vs.\ oracle prior & Physical hexapod recovers from missing/blocked leg reset-free (100\% success, up to 88\% intact speed in APROL). & Heavy offline sim priors (300k--500k evals); $O(N^3)$ GPs; task dim $<10$; single stationary damage per run. & \texttt{full} \\
+
+Steingrube 2010~\cite{steingrube2010}; Shim 2015~\cite{shim2015} & Chaos-controlled 2-neuron CPG / adaptive-bifurcation reflex warping & \textbf{Physical 18-DOF AMOS hexapod} (2010); sim swimmer/quad.\ (2015) & Periodic gait $p=8$ (untrapping); no-reflex chaos (2015) & Chaos frees trapped physical leg \& 1D weight learns slope gait; reflex warping reaches unstable high-$E$ gaits. & Reactive only / 1D threshold map (2010); sim-only, extrinsic fitness $E/E_d$ not pred.\ error, no discrete recall bank (2015). & \texttt{full} \\
+\end{longtable}
+}
+
+\section{The Dynamical Systems View: Reshaped Manifolds and Chaotic Escape}
+
+Von Simmons's voice memo framed the five-step loop in dynamical systems terms: when the world shifts, the coupled agent--environment manifold changes underneath the agent so the old orbit is not merely nudged off track, it is structurally destroyed; positive feedback kicks the agent out into an exploratory \q{fog of war} where plasticity shapes a new basin of attraction, while old basins dissolve or fade. Does the dynamical systems literature support this picture, and where does it stop?
+
+\textbf{Coupled manifolds and bifurcation as switchless switching.}
+Beer~\cite{beer1995} formalized agent and environment as mutually coupled dynamical systems ($\dot{x}_A = A(x_A, S(x_E))$, $\dot{x}_E = E(x_E, M(x_A))$), so behavioral attractors live on the \emph{coupled} state space, not inside the controller alone. In Haken, Kelso, and Bunz's coordination dynamics~\cite{hkb1985,kelso2010}, smoothly changing a control parameter flattens a potential well until \q{the formerly stable fixed point at $\phi = \pm\pi$ rad becomes unstable, and turns into a repellor. Any small perturbation will now kick the system into the basin of attraction of the stable fixed point at $\phi = 0$}---providing \q{a natural switching mechanism without any switches at all}~\cite{kelso2010}. Importantly for Step~2, this loss of stability produces generic physical early-warning signals \emph{before} collapse: \emph{critical slowing down} (longer recovery after small perturbations) and rising variance of the order parameter, both verified in human behavioral and MEG/EEG recordings~\cite{kelso2010}.
+
+\textbf{Positive-feedback escape and chaotic exploration.}
+Four foundational and robotic works operationalize the \q{kick-out into exploration} step:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \item \textbf{Ultrastability:} Ashby~\cite{ashby1960} introduced the original confusion-driven loop: when essential variables leave physiological bounds, a step-function mechanism randomly re-wires controller parameters, kicking the coupled system out of unstable regimes until a new stable equilibrium keeps essential variables inside bounds.
+  \item \textbf{Homeostatic CTRNNs---and plasticity hardening:} Di Paolo~\cite{dipaolo2000} implemented Ashby's idea locally in an 8-neuron CTRNN controlling a simulated phototactic robot without a global reward signal: neurons whose firing rates leave homeostatic bounds unlock local Hebbian plasticity. Evolved only on normal vision, about half of stable robots spontaneously adapted to unseen left--right visual inversion over 16k--54k steps by discovering a qualitatively new backward-cycloidal orbit. Yet Di Paolo reports a stark failure mode for multi-regime life: plasticity hardens over development, so \q{reverse adaptation after re-inversion of the visual field has not been observed in these robots, presumably because of their diminished capability for plastic change}~\cite{dipaolo2000}.
+  \item \textbf{Chaotic itinerancy and the \q{I don't know} basin:} Tsuda~\cite{tsuda2013} reviews chaotic itinerancy across high-dimensional neural networks and Freeman's olfactory bulb findings: when an unfamiliar input prevents convergence to learned limit cycles, old attractors become weakly destabilized \emph{attractor ruins} through which trajectories wander chaotically. Crucially, \q{The strongly chaotic activity of the `I don't know' basin of attraction is required for trial-and-error Hebbian learning, because the Hebbian synapses require pre- and post-synaptic activity, but it must be novel to avoid reinforcing some existing attractor}~\cite{tsuda2013}.
+  \item \textbf{Embodied chaotic robotics:} Steingrube et al.~\cite{steingrube2010} proved on a real 18-DOF hexapod (AMOS-WD06) that a single 2-neuron chaotic CPG with adaptive delayed-feedback control stabilizes 11 behaviors and uses uncontrolled chaos as a constructive escape state: \q{As soon as the robot gets trapped it actually operates chaotically and exploits chaos for efficient untrapping}, where a periodic wave gait failed; an error-driven synaptic weight also swept embedded periods until finding an energy-saving slope gait and recalling it on a second trial~\cite{steingrube2010}. Shim and Husbands~\cite{shim2012,shim2015} went further toward \emph{attractor-landscape warping}: comparing performance $E$ against a ratcheting target $E_d$ drives a bifurcation parameter $\mu$ across a crisis route into chaos---\q{Chaos sensitizes the system to leave currently habituated (motor) patterns and enables exploration of new patterns}---and \q{If the performance reaches the desired level, the bifurcation parameter decreases to zero and the system stabilizes}, activating proprioceptive reflex learning that deforms the landscape so previously unstable high-performing gaits become stable attractors~\cite{shim2015}.
+\end{itemize}
+
+\noindent\textbf{Assessment (our inference).}
+The DST intuition is far more than a metaphor: Ashby, Kelso, Tsuda, Steingrube, and Shim \& Husbands show mathematically and physically how destabilization + chaotic transients solve Steps~1--3 without discrete planners, and explain why the voice memo's \emph{drop-and-relearn} (\q{fog of war}) view is the native behavior of a single deformable manifold. However, DST hits two documented walls: (1)~chaotic/homeostatic search without priors scales poorly (taking thousands to tens of thousands of cycles in Di Paolo and Shim \& Husbands, and relying on pre-existing UPOs in Steingrube), and (2)~single-manifold adaptation cannot do Steps~4--5 (fast non-destructive recall of returning worlds) and risks hardening against reverse switches~\cite{dipaolo2000}. Combining a DST-style destabilization trigger (or critical-slowing monitor) with an indexed model archive is a plausible bridge, not an existing solved architecture.
+
+\section{Connection to \texttt{five\_fields} Stage 6 (Q4)}
+
+Why did our \texttt{five\_fields} Stage~6 produce a clear \textbf{Pass} for one plastic model with a bump sensor (7.2\% rock contact vs.\ 24\% classic adaptive control; +1\% wind cost; 7.0\% vs.\ 23\% in Both) while killing layered memory (return cost 0.117 vs.\ 0.117; 61\% regime match vs.\ oracle 0.098, a 16\% gap), whereas in foraging (Stages~2b/2c/5) oracle memory gained +60\% food and cut starvation 4$\times$~\cite{simmons2026fivefields}?
+
+The surveyed literature explains both halves cleanly:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}
+  \item \textbf{Stage~6 had a dense, unmasked teaching signal and compatible linear features.} Once the bump sensor was added, hitting a rock immediately supplied a signed corrective vector on the same fast timescale as wind tracking, and wind + rock avoidance could coexist inside one parameter vector (hence handling \emph{Both} simultaneously). Under those conditions, a fast single learner adapts in seconds---faster than any passive change detector can accumulate statistical confidence without false alarms. This mirrors \texttt{five\_fields} Stage~2 and Fekri/Alegre's observation that passive switching only beats a fast single adapter when the relearning transient is substantially longer than the detection delay~\cite{alegre2021,simmons2026fivefields}.
+  \item \textbf{Foraging failed from closed-loop masking---exactly the dual-control bottleneck.} In Stages~2b, 2c, and~5, the agent kept visiting the site it previously believed was best, so it rarely observed the newly good site. Even the two-speed recognition bank only matched the season 47\% of the time in the first 60\,s~\cite{simmons2026fivefields}. That is a textbook instance of Feldbaum's dual effect~\cite{feldbaum1960}, Meijer and Rantzer's result that optimal feedback hides essential parameters~\cite{meijer2026}, and Padakandla et al.'s remark that an agent must explore non-optimal actions to detect changes~\cite{padakandla2020}.
+  \item \textbf{Where Stage~6's single model \emph{would} break.} Notice what Stage~6 did \emph{not} test: (a)~an \emph{incompatible control-sign shift} (e.g., inverted actuators or reversed steering polarity, as in Di Paolo~\cite{dipaolo2000} or Nagabandi et al.~\cite{nagabandi2019}), where a fixed-sign gradient law pushes the wrong way and destabilizes rather than adapting; (b)~a \emph{feedback-masked shift} where the old policy prevents seeing the new regime; and (c)~a \emph{slowly relearned high-dimensional skill} where overwriting costs minutes rather than seconds.
+\end{enumerate}
+
+\noindent\emph{Our inference.} Stage~6 did not refute the confusion-driven loop; it established a ruthless baseline. Whenever a cheap sensor supplies a direct, sign-consistent teaching signal and one model can hold the regimes together, \textbf{do not add mode switching or memory}---the single plastic model wins on simplicity and speed. The confusion-driven loop only earns its keep in the complement: sparse/masked feedback, incompatible dynamics (sign flips or non-overlapping basins), or high relearning cost across recurring worlds.
+
+\section{Remaining Gaps and a Cheap Test That Would Kill the Idea (Q5)}
+
+\subsection{Four genuine gaps remaining in the literature}
+
+\textbf{G1.\ Reset-free active probing coupled to online model creation and recall.}
+\texttt{MBCD}~\cite{alegre2021}, \texttt{MOLe}~\cite{nagabandi2019}, and \texttt{COIN}~\cite{heald2021} create and recall models online without triggered active probing. Dual SMPC~\cite{arcari2020} and minimax dual control~\cite{meijer2026} probe actively over fixed offline model structures. \texttt{ENA}~\cite{vicco2026} includes both probing (chirp) and archiving (HoF), but requires simulator resets for chirps and candidate evaluations. We found no system tested reset-free that combines accumulated confusion detection, triggered active probing, and non-destructive online creation plus recall without heavy offline priors.
+
+\textbf{G2.\ Variance- and contact-robust confusion detection under closed-loop feedback.}
+Standard LLR CUSUM fails under bidirectional variance shifts~\cite{ahad2024}, linear transition models misfire completely on contact-rich locomotion~\cite{vicco2026}, and closed-loop control hides errors until saturation or probing~\cite{arcari2020,meijer2026}. Detecting a shift reliably within seconds on a physical system without triggering false alarms on transient gusts remains unsolved in general.
+
+\textbf{G3.\ Does confusion-triggered dynamic effort actually beat uniform effort or drop-and-relearn?}
+Even \texttt{ENA}'s authors leave open whether failure-driven dynamic search beats uniform search~\cite{vicco2026}, and almost no multi-model RL paper ablates \emph{archive-and-recall} against a fast \emph{detect-and-reset} baseline (like \texttt{R-BOCPD-UCRL2}~\cite{alami2023} or Iigaya~\cite{iigaya2016}) or against a fast single adapter with rich teaching signals (the Stage~6 bar~\cite{simmons2026fivefields}).
+
+\textbf{G4.\ Hardware validation with recurring shifts and no offline simulator bank.}
+Real-robot demonstrations exist for chaotic untrapping without discrete recall~\cite{steingrube2010} and single-damage recovery from massive offline MAP-Elites priors~\cite{chatzilygeroudis2018,kaushik2020}, not for online multi-regime creation, archiving, and recall on hardware.
+
+\subsection{A cheap pre-registerable test that would kill the idea}
+
+Following \texttt{five\_fields}'s discipline (pre-registering worlds, arms, tuning budgets, and kill criteria before running code on 30 held-out seeds), we propose a cheap two-world 2D kill test that directly targets G1 and G3---testing whether the full 5-step loop beats \emph{both} Stage~6's fast learner and the voice memo's simpler drop-and-relearn variant.
+
+\textbf{Two test worlds (both reset-free, continuous time, recurring unannounced regimes + brief transients):}
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \item \textbf{World~A (Action-masked foraging + blights):} Extend \texttt{five\_fields} Stage~5 (4 food sites, 120\,s recurring seasons, 15\,s transient blights that must be ignored), where passive exploitation masks shifts because the agent stays at its formerly good site.
+  \item \textbf{World~B (Incompatible dynamics + gusts):} Extend \texttt{five\_fields} Stage~6 by cycling among three recurring 60\,s regimes---Wind, Rocks, and \emph{Actuator-Polarity Flip} (or $90^\circ$ control rotation), where a single fixed-sign gradient law pushes the wrong way---plus random 3\,s gusts that must not trigger mode switches.
+\end{itemize}
+
+\textbf{Five arms (identical hyperparameter tuning budget on 10 practice seeds; frozen before 30 evaluation seeds):}
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}
+  \item \texttt{Single-fast}: tuned Stage~6 plastic learner + small constant $\epsilon$ exploration (no detector, no archive).
+  \item \texttt{Reset-only} (drop-and-relearn): variance-normalized/symmetric CUSUM confusion accumulator $\to$ brief active probe burst (e.g., orthogonal test impulses in World~B; exploratory site sweep in World~A) + weight reset/high plasticity; \emph{no} archive.
+  \item \texttt{Passive-bank} (\texttt{MBCD}-style): same confusion accumulator + non-destructive model archive and recall, \emph{without} triggered active probing.
+  \item \texttt{Full-loop} (Steps~1--5): same confusion accumulator $\to$ triggered active probing + fast plasticity $\to$ non-destructive model archive + recall on returning regimes.
+  \item \texttt{Oracle}: ground-truth regime label + archived models (upper bound).
+\end{enumerate}
+
+\textbf{Measures and explicit kill criteria:} Measure (i)~first-minute post-switch return cost / food intake on \emph{returning} regimes, (ii)~overall lifetime cost / starvation rate, and (iii)~false-alarm switch rate during transient gusts and blights.
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \item \textbf{Kill~1 (Loop unnecessary):} If \texttt{Full-loop} fails to beat \texttt{Single-fast} on returning-regime performance (95\% paired CI includes zero or favors \texttt{Single-fast}) in \emph{both} worlds, abandon the loop.
+  \item \textbf{Kill~2 (Triggered probing unnecessary):} If \texttt{Passive-bank} matches \texttt{Full-loop} (95\% CI includes zero), active probing does not pay for its excitation cost.
+  \item \textbf{Kill~3 (Archive/recall unnecessary):} If \texttt{Reset-only} matches \texttt{Full-loop} on returning regimes, non-destructive memory does not pay---validating the simpler drop-and-relearn variant from the voice memo instead.
+  \item \textbf{Kill~4 (Transient fragility):} If false-alarm switches during gusts/blights push \texttt{Full-loop}'s steady-state cost worse than \texttt{Single-fast}, the confusion accumulator fails Step~2.
+\end{itemize}
+The full 5-step loop survives only if \texttt{Full-loop} clears all four kills and recovers at least 50\% of the gap between \texttt{Single-fast} and \texttt{Oracle} on returning regimes.
+
+\section{Limitations, Verdict, and Conclusion}
+
+\textbf{Limitations of this survey.} Although 39 of 61 sources were read in full and 2 in part (67\% full/partial), 19 foundational papers were verified at abstract/metadata level and 1 early Russian-translated classic~\cite{feldbaum1960} from verified secondary citations. Full-text reads were split between direct reading and research subagents operating on locally extracted text; PDF-to-text extraction dropped inline math symbols in one control paper~\cite{kuipers2010} (so we relied only on its legible prose findings). We omitted multi-agent non-stationarity broadly, meta-RL policy-gradient benchmarks beyond \texttt{MBCD}/\texttt{MOLe} baselines, and hardware fault-tolerant flight control beyond the surveyed RMMAC/dual-MPC literature. All numerical results in Table~\ref{tab:evidence} are the original authors' reports; we did not re-run their code.
+
+\textbf{Verdict: Conditional Go (narrow 2D kill test first).}
+Should we build a confusion-driven loop next? \textbf{Yes, conditionally---but only as a cheap, pre-registered 2D kill test targeting G1 and G3, not as a leap to robotics.} The literature gives two decisive warnings against jumping straight to a complex system: (1)~most pieces already exist and have well-documented failure modes (variance asymmetry, closed-loop masking, contact-dynamics misfires, reset dependence, category proliferation, and slow chaotic search), and (2)~\texttt{five\_fields} Stage~6 proved that a fast single learner with a good teaching signal is a brutally tough baseline. Yet the specific intersection of \emph{reset-free, confusion-triggered active probing} with \emph{non-destructive archiving and recall}---tested honestly against both \texttt{Reset-only} and \texttt{Passive-bank}---is genuinely under-tested and directly addresses the exact failure that killed memory five times in \texttt{five\_fields}. Running that cheap 2D test will tell us in a day whether the five-step loop earns its complexity or collapses cleanly to drop-and-relearn.
+
+\textbf{Conclusion.} Across seven decades of control, robotics, reinforcement learning, neuroscience, and dynamical systems, the same five-part story keeps resurfacing under different names. Change detection works until feedback masks the change or noise variance shifts; active probing reveals hidden regimes until compute or resets break it; triggered plasticity speeds recovery until it erases old skills or hardens; and multi-model memory protects old skills until mis-identification or offline-prior gaps stall it. What remains is not a missing mathematical miracle, but a disciplined empirical test of whether confusion-triggered probing lets an online archive finally pay off where passive memories failed.
+
+\section*{Search coverage}
+\noindent Four waves of web search plus backward reference chasing and forward citation chasing from \texttt{RL-CD}, \texttt{MOSAIC}, \texttt{RMMAC}, \texttt{BOCPD}, \texttt{LC-NE}, \texttt{ART}, and \texttt{Shim \& Husbands} on December 5, 2026 (full query log and citation trail in \texttt{REFERENCES\_AUDIT.md}). Thirty-eight open-access PDFs and PMC XML full texts were downloaded locally and extracted for full or partial reading, plus \texttt{five\_fields} (\texttt{PERSPECTIVE.md} and \texttt{plasticity\_survey.tex}) and \texttt{Sutton (1992)} and \texttt{Hespanha et al.\ (2003)}. All 61 entries in \texttt{refs.bib} were checked online with \texttt{tools/check\_refs.py --online}: every DOI resolved in \texttt{doi.org/api/handles/} with verified CSL-JSON title overlap, and every URL-only entry returned a live HTTP response. Five initially mistyped DOIs caught by automated title-overlap checking were corrected before finalizing the bibliography. Not covered: paywalled IEEE/Elsevier full texts without open author preprints (marked \texttt{abstract}), non-English literature, and doctoral theses.
+
+\section*{Note on AI collaboration}
+\noindent The project brief, the five-step loop hypothesis, the five research questions, the \texttt{five\_fields} leads, and the dynamical-systems manifold intuition (via voice memo) are Von Simmons's. Gemini (Google DeepMind, medium reasoning effort) designed the search plan, ran the searches, downloaded and read open-access full texts (directly and via five read-only research subagents), upgraded and ran the online DOI/title reference checker, built the coverage and evidence tables, proposed the 2D kill test, and drafted this paper and accompanying audit and summary files. All synthesis, inferences, and the proposed kill test await Von Simmons's review before any simulations are run.
+
+\footnotesize
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\end{document}

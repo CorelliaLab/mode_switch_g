@@ -1,0 +1,735 @@
+% Bibliography for "When the World Breaks: A Survey of Confusion-Driven Mode Switching,
+% Active Probing, and Non-Destructive Memory"
+%
+% Every entry carries a readstatus field recording what was actually read:
+%   full     = full text read directly (or via research subagent on local extracted full text)
+%   partial  = substantial sections read directly (e.g. intro, main architecture, conclusions)
+%   abstract = abstract and/or publisher metadata verified; full text not read
+%   memory   = cited for a standard foundational result; bibliographic record checked online
+%
+% Entries that are abstract/memory or have bibliographic caveats also carry a verifynote.
+
+% --- Prior project context ---
+
+@misc{simmons2026fivefields,
+  author       = {Simmons, Von and {Claude Opus 5.5}},
+  title        = {Five Fields in 2D: How Do Robots Keep Learning After They Ship? (and companion survey: Plastic Robots)},
+  year         = {2026},
+  howpublished = {Open Perspective repository, CorelliaLab, December 2026},
+  url          = {https://github.com/CorelliaLab/five_fields},
+  readstatus   = {full},
+  verifynote   = {Read PERSPECTIVE.md and survey/paper/plasticity\_survey.tex directly from cloned repository.}
+}
+
+% --- Track 1: Change / confusion detection ---
+
+@article{page1954,
+  author     = {Page, E. S.},
+  title      = {Continuous Inspection Schemes},
+  journal    = {Biometrika},
+  volume     = {41},
+  number     = {1--2},
+  pages      = {100--115},
+  year       = {1954},
+  doi        = {10.1093/biomet/41.1-2.100},
+  readstatus = {abstract},
+  verifynote = {Foundational CUSUM citation; bibliographic metadata verified via doi.org CSL-JSON.}
+}
+
+@article{lorden1971,
+  author     = {Lorden, G.},
+  title      = {Procedures for Reacting to a Change in Distribution},
+  journal    = {The Annals of Mathematical Statistics},
+  volume     = {42},
+  number     = {6},
+  pages      = {1897--1908},
+  year       = {1971},
+  doi        = {10.1214/aoms/1177693055},
+  readstatus = {abstract},
+  verifynote = {Minimax CUSUM optimality reference; metadata verified via doi.org CSL-JSON and discussed in Ahad et al. (2024) and Alegre et al. (2021).}
+}
+
+@book{basseville1993,
+  author     = {Basseville, Mich{\`e}le and Nikiforov, Igor V.},
+  title      = {Detection of Abrupt Changes: Theory and Application},
+  publisher  = {Prentice Hall},
+  address    = {Englewood Cliffs, NJ},
+  year       = {1993},
+  url        = {https://hal.science/hal-00008518},
+  readstatus = {abstract},
+  verifynote = {Standard reference on sequential change detection and residual generation; HAL archival record verified.}
+}
+
+@misc{adams2007,
+  author       = {Adams, Ryan Prescott and MacKay, David J. C.},
+  title        = {Bayesian Online Changepoint Detection},
+  year         = {2007},
+  howpublished = {arXiv:0710.3742},
+  doi          = {10.48550/arXiv.0710.3742},
+  readstatus   = {full}
+}
+
+@misc{alami2023,
+  author       = {Mahfoud, Mohammed and Alami, Reda and Moulines, Eric},
+  title        = {Restarted Bayesian Online Change-point Detection for Non-Stationary Markov Decision Processes},
+  year         = {2023},
+  howpublished = {arXiv:2304.00232},
+  doi          = {10.48550/arXiv.2304.00232},
+  readstatus   = {full},
+  verifynote   = {Author order follows the printed arXiv PDF (Mahfoud, Alami, Moulines); arXiv metadata lists Alami first.}
+}
+
+@article{ahad2024,
+  author     = {Ahad, Nauman and Davenport, Mark A. and Xie, Yao},
+  title      = {Data-Adaptive Symmetric {CUSUM} for Sequential Change Detection},
+  journal    = {Sequential Analysis},
+  volume     = {43},
+  number     = {1},
+  pages      = {1--27},
+  year       = {2024},
+  doi        = {10.1080/07474946.2023.2272908},
+  readstatus = {full}
+}
+
+@misc{khomami2026,
+  author       = {Khomami, Fatemeh Saberi and Vassileva, Julita},
+  title        = {Online Change-point Detection for Cooperative Multi-Agent Reinforcement Learning},
+  year         = {2026},
+  howpublished = {arXiv:2609.05298},
+  doi          = {10.48550/arXiv.2609.05298},
+  readstatus   = {full}
+}
+
+% --- Track 2: Dual control, active probing & active inference ---
+
+@article{feldbaum1960,
+  author     = {Feldbaum, A. A.},
+  title      = {Dual Control Theory. {I}},
+  journal    = {Automation and Remote Control},
+  volume     = {21},
+  number     = {9},
+  pages      = {874--880},
+  year       = {1961},
+  url        = {https://en.wikipedia.org/wiki/Dual_control_theory},
+  readstatus = {memory},
+  verifynote = {English translation (April 1961) of Russian original in Avtomatika i Telemekhanika 21(9):1240--1249, Sept. 1960; cited via Mesbah (2018) and Meijer and Rantzer (2026).}
+}
+
+@article{barshalom1974,
+  author     = {Bar-Shalom, Y. and Tse, E.},
+  title      = {Dual Effect, Certainty Equivalence, and Separation in Stochastic Control},
+  journal    = {IEEE Transactions on Automatic Control},
+  volume     = {19},
+  number     = {5},
+  pages      = {494--500},
+  year       = {1974},
+  doi        = {10.1109/TAC.1974.1100635},
+  readstatus = {abstract},
+  verifynote = {Formalization of the dual effect; metadata verified via doi.org CSL-JSON and discussed in Mesbah (2018).}
+}
+
+@article{mesbah2018,
+  author     = {Mesbah, Ali},
+  title      = {Stochastic Model Predictive Control with Active Uncertainty Learning: A Survey on Dual Control},
+  journal    = {Annual Reviews in Control},
+  volume     = {45},
+  pages      = {107--117},
+  year       = {2018},
+  doi        = {10.1016/j.arcontrol.2017.11.001},
+  readstatus = {full}
+}
+
+@inproceedings{arcari2020,
+  author     = {Arcari, Elena and Hewing, Lukas and Schlichting, Max and Zeilinger, Melanie N.},
+  title      = {Dual Stochastic {MPC} for Systems with Parametric and Structural Uncertainty},
+  booktitle  = {Proceedings of the 2nd Conference on Learning for Dynamics and Control (L4DC), PMLR 120},
+  pages      = {894--906},
+  year       = {2020},
+  doi        = {10.48550/arXiv.1912.10114},
+  readstatus = {full},
+  verifynote = {Read full arXiv:1912.10114v2 PDF (L4DC 2020 manuscript).}
+}
+
+@misc{meijer2026,
+  author       = {Meijer, Tomas J. and Rantzer, Anders},
+  title        = {Dual Control: On Exploration--Exploitation in Linear Systems},
+  year         = {2026},
+  howpublished = {arXiv:2608.20073 (to appear in Annual Review of Control, Robotics, and Autonomous Systems, Vol. 10, 2027)},
+  doi          = {10.48550/arXiv.2608.20073},
+  readstatus   = {full}
+}
+
+@misc{lanillos2021,
+  author       = {Lanillos, Pablo and Meo, Cristian and Pezzato, Corrado and Meera, Ajith Anil and Baioumy, Mohamed and Ohata, Wataru and Tschantz, Alexander and Millidge, Beren and Wisse, Martijn and Buckley, Christopher L. and Tani, Jun},
+  title        = {Active Inference in Robotics and Artificial Agents: Survey and Challenges},
+  year         = {2021},
+  howpublished = {arXiv:2112.01871},
+  doi          = {10.48550/arXiv.2112.01871},
+  readstatus   = {full}
+}
+
+% --- Track 3: Triggered plasticity, adaptive learning rates & neuromodulation ---
+
+@article{pearcehall1980,
+  author     = {Pearce, John M. and Hall, Geoffrey},
+  title      = {A Model for {Pavlovian} Learning: Variations in the Effectiveness of Conditioned but Not of Unconditioned Stimuli},
+  journal    = {Psychological Review},
+  volume     = {87},
+  number     = {6},
+  pages      = {532--552},
+  year       = {1980},
+  doi        = {10.1037/0033-295X.87.6.532},
+  readstatus = {abstract},
+  verifynote = {Classic surprise-driven associability model; metadata verified via doi.org CSL-JSON.}
+}
+
+@inproceedings{sutton1992,
+  author     = {Sutton, Richard S.},
+  title      = {Adapting Bias by Gradient Descent: An Incremental Version of Delta-Bar-Delta},
+  booktitle  = {Proceedings of the Tenth National Conference on Artificial Intelligence (AAAI-92)},
+  pages      = {171--176},
+  publisher  = {MIT Press},
+  year       = {1992},
+  url        = {http://www.incompleteideas.net/papers/sutton-92a.pdf},
+  readstatus = {full}
+}
+
+@article{yudayan2005,
+  author     = {Yu, Angela J. and Dayan, Peter},
+  title      = {Uncertainty, Neuromodulation, and Attention},
+  journal    = {Neuron},
+  volume     = {46},
+  number     = {4},
+  pages      = {681--692},
+  year       = {2005},
+  doi        = {10.1016/j.neuron.2005.04.026},
+  readstatus = {full}
+}
+
+@article{astonjones2005,
+  author     = {Aston-Jones, Gary and Cohen, Jonathan D.},
+  title      = {An Integrative Theory of Locus Coeruleus--Norepinephrine Function: Adaptive Gain and Optimal Performance},
+  journal    = {Annual Review of Neuroscience},
+  volume     = {28},
+  pages      = {403--450},
+  year       = {2005},
+  doi        = {10.1146/annurev.neuro.28.061604.135709},
+  readstatus = {full}
+}
+
+@article{bouretsara2005,
+  author     = {Bouret, S{\'e}bastien and Sara, Susan J.},
+  title      = {Network Reset: A Simplified Overarching Theory of Locus Coeruleus Noradrenaline Function},
+  journal    = {Trends in Neurosciences},
+  volume     = {28},
+  number     = {11},
+  pages      = {574--582},
+  year       = {2005},
+  doi        = {10.1016/j.tins.2005.09.002},
+  readstatus = {abstract},
+  verifynote = {Abstract and framing verified via doi.org CSL-JSON and Sales et al. (2019).}
+}
+
+@article{dayanyu2006,
+  author     = {Dayan, Peter and Yu, Angela J.},
+  title      = {Phasic Norepinephrine: A Neural Interrupt Signal for Unexpected Events},
+  journal    = {Network: Computation in Neural Systems},
+  volume     = {17},
+  number     = {4},
+  pages      = {335--350},
+  year       = {2006},
+  doi        = {10.1080/09548980601004024},
+  readstatus = {abstract},
+  verifynote = {Abstract verified via doi.org CSL-JSON and Sales et al. (2019).}
+}
+
+@article{behrens2007,
+  author     = {Behrens, Timothy E. J. and Woolrich, Mark W. and Walton, Mark E. and Rushworth, Matthew F. S.},
+  title      = {Learning the Value of Information in an Uncertain World},
+  journal    = {Nature Neuroscience},
+  volume     = {10},
+  number     = {9},
+  pages      = {1214--1221},
+  year       = {2007},
+  doi        = {10.1038/nn1954},
+  readstatus = {abstract},
+  verifynote = {Abstract verified via doi.org CSL-JSON and discussed in Nassar et al. (2012) and Iigaya (2016).}
+}
+
+@article{nassar2010,
+  author     = {Nassar, Matthew R. and Wilson, Robert C. and Heasly, Benjamin and Gold, Joshua I.},
+  title      = {An Approximately Bayesian Delta-Rule Model Explains the Dynamics of Belief Updating in a Changing Environment},
+  journal    = {Journal of Neuroscience},
+  volume     = {30},
+  number     = {37},
+  pages      = {12366--12378},
+  year       = {2010},
+  doi        = {10.1523/JNEUROSCI.0822-10.2010},
+  readstatus = {abstract},
+  verifynote = {Abstract verified via PMC2945906 and doi.org CSL-JSON; reduced Bayesian delta rule read in full in Nassar et al. (2012).}
+}
+
+@article{nassar2012,
+  author     = {Nassar, Matthew R. and Rumsey, Katherine M. and Wilson, Robert C. and Parikh, Kinjan and Heasly, Benjamin and Gold, Joshua I.},
+  title      = {Rational Regulation of Learning Dynamics by Pupil-Linked Arousal Systems},
+  journal    = {Nature Neuroscience},
+  volume     = {15},
+  number     = {7},
+  pages      = {1040--1046},
+  year       = {2012},
+  doi        = {10.1038/nn.3130},
+  readstatus = {full}
+}
+
+@article{iigaya2016,
+  author     = {Iigaya, Kiyohito},
+  title      = {Adaptive Learning and Decision-Making Under Uncertainty by Metaplastic Synapses Guided by a Surprise Detection System},
+  journal    = {eLife},
+  volume     = {5},
+  pages      = {e18073},
+  year       = {2016},
+  doi        = {10.7554/eLife.18073},
+  readstatus = {full}
+}
+
+@article{sales2019,
+  author     = {Sales, Anna C. and Friston, Karl J. and Jones, Matthew W. and Pickering, Anthony E. and Moran, Rosalyn J.},
+  title      = {Locus Coeruleus Tracking of Prediction Errors Optimises Cognitive Flexibility: An Active Inference Model},
+  journal    = {PLoS Computational Biology},
+  volume     = {15},
+  number     = {1},
+  pages      = {e1006267},
+  year       = {2019},
+  doi        = {10.1371/journal.pcbi.1006267},
+  readstatus = {full}
+}
+
+@inproceedings{nikishin2022,
+  author     = {Nikishin, Evgenii and Schwarzer, Max and D'Oro, Pierluca and Bacon, Pierre-Luc and Courville, Aaron},
+  title      = {The Primacy Bias in Deep Reinforcement Learning},
+  booktitle  = {Proceedings of the 39th International Conference on Machine Learning (ICML), PMLR 162},
+  pages      = {16828--16847},
+  year       = {2022},
+  doi        = {10.48550/arXiv.2205.07802},
+  readstatus = {full}
+}
+
+@article{dohare2024,
+  author     = {Dohare, Shibhansh and Hernandez-Garcia, J. Fernando and Lan, Qingfeng and Rahman, Parash and Mahmood, A. Rupam and Sutton, Richard S.},
+  title      = {Loss of Plasticity in Deep Continual Learning},
+  journal    = {Nature},
+  volume     = {632},
+  number     = {8026},
+  pages      = {768--774},
+  year       = {2024},
+  doi        = {10.1038/s41586-024-07711-7},
+  readstatus = {abstract},
+  verifynote = {Abstract verified via doi.org CSL-JSON; also covered in the companion five\_fields survey.}
+}
+
+% --- Track 4: Non-destructive memory, MMAC, MOSAIC, COIN, latent causes, ART, BPR ---
+
+@article{morse1996,
+  author     = {Morse, A. Stephen},
+  title      = {Supervisory Control of Families of Linear Set-Point Controllers---Part {I}: Exact Matching},
+  journal    = {IEEE Transactions on Automatic Control},
+  volume     = {41},
+  number     = {10},
+  pages      = {1413--1431},
+  year       = {1996},
+  doi        = {10.1109/9.539424},
+  readstatus = {abstract},
+  verifynote = {Abstract verified via doi.org CSL-JSON; framework read in detail in Anderson et al. (2000) and Hespanha et al. (2003).}
+}
+
+@article{narendra1997,
+  author     = {Narendra, Kumpati S. and Balakrishnan, Jeyendran},
+  title      = {Adaptive Control Using Multiple Models},
+  journal    = {IEEE Transactions on Automatic Control},
+  volume     = {42},
+  number     = {2},
+  pages      = {171--187},
+  year       = {1997},
+  doi        = {10.1109/9.554398},
+  readstatus = {abstract},
+  verifynote = {Abstract verified via doi.org CSL-JSON; discussed in Fekri et al. (2006) and Haruno et al. (2001).}
+}
+
+@article{anderson2000,
+  author     = {Anderson, Brian D. O. and Brinsmead, Thomas S. and De Bruyne, Franky and Hespanha, Jo{\~a}o and Liberzon, Daniel and Morse, A. Stephen},
+  title      = {Multiple Model Adaptive Control, Part 1: Finite Controller Coverings},
+  journal    = {International Journal of Robust and Nonlinear Control},
+  volume     = {10},
+  number     = {11--12},
+  pages      = {909--929},
+  year       = {2000},
+  url        = {https://liberzon.csl.illinois.edu/research/anderson-part1.pdf},
+  readstatus = {full}
+}
+
+@article{hespanha2003,
+  author     = {Hespanha, Jo{\~a}o P. and Liberzon, Daniel and Morse, A. Stephen},
+  title      = {Overcoming the Limitations of Adaptive Control by Means of Logic-Based Switching},
+  journal    = {Systems \& Control Letters},
+  volume     = {49},
+  number     = {1},
+  pages      = {49--65},
+  year       = {2003},
+  doi        = {10.1016/S0167-6911(02)00342-0},
+  readstatus = {partial},
+  verifynote = {Read Abstract, Sections 1--2, Section 4.2, and Section 5 (Conclusions) from author PDF.}
+}
+
+@article{fekri2006,
+  author     = {Fekri, Sajjad and Athans, Michael and Pascoal, Ant{\'o}nio},
+  title      = {Issues, Progress and New Results in Robust Adaptive Control},
+  journal    = {International Journal of Adaptive Control and Signal Processing},
+  volume     = {20},
+  number     = {10},
+  pages      = {519--579},
+  year       = {2006},
+  doi        = {10.1002/acs.912},
+  readstatus = {full}
+}
+
+@article{kuipers2010,
+  author     = {Kuipers, Matthew and Ioannou, Petros},
+  title      = {Multiple Model Adaptive Control With Mixing},
+  journal    = {IEEE Transactions on Automatic Control},
+  volume     = {55},
+  number     = {8},
+  pages      = {1822--1836},
+  year       = {2010},
+  doi        = {10.1109/TAC.2010.2042345},
+  readstatus = {full}
+}
+
+@article{wolpert1998,
+  author     = {Wolpert, Daniel M. and Kawato, Mitsuo},
+  title      = {Multiple Paired Forward and Inverse Models for Motor Control},
+  journal    = {Neural Networks},
+  volume     = {11},
+  number     = {7--8},
+  pages      = {1317--1329},
+  year       = {1998},
+  doi        = {10.1016/S0893-6080(98)00066-5},
+  readstatus = {abstract},
+  verifynote = {Abstract verified via doi.org CSL-JSON; full MOSAIC implementation read in Haruno, Wolpert, and Kawato (2001).}
+}
+
+@article{haruno2001,
+  author     = {Haruno, Masahiko and Wolpert, Daniel M. and Kawato, Mitsuo},
+  title      = {{MOSAIC} Model for Sensorimotor Learning and Control},
+  journal    = {Neural Computation},
+  volume     = {13},
+  number     = {10},
+  pages      = {2201--2220},
+  year       = {2001},
+  doi        = {10.1162/089976601750541778},
+  readstatus = {full}
+}
+
+@article{pearson2013,
+  author     = {Pearson, John M. and Platt, Michael L.},
+  title      = {Change Detection, Multiple Controllers, and Dynamic Environments: Insights from the Brain},
+  journal    = {Journal of the Experimental Analysis of Behavior},
+  volume     = {99},
+  number     = {1},
+  pages      = {74--84},
+  year       = {2013},
+  doi        = {10.1002/jeab.5},
+  readstatus = {full}
+}
+
+@article{gershman2010,
+  author     = {Gershman, Samuel J. and Blei, David M. and Niv, Yael},
+  title      = {Context, Learning, and Extinction},
+  journal    = {Psychological Review},
+  volume     = {117},
+  number     = {1},
+  pages      = {197--209},
+  year       = {2010},
+  doi        = {10.1037/a0017808},
+  readstatus = {abstract},
+  verifynote = {Foundational latent-cause extinction model; full expanded model read in Gershman et al. (2017).}
+}
+
+@article{gershman2017,
+  author     = {Gershman, Samuel J. and Monfils, Marie-H. and Norman, Kenneth A. and Niv, Yael},
+  title      = {The Computational Nature of Memory Modification},
+  journal    = {eLife},
+  volume     = {6},
+  pages      = {e23763},
+  year       = {2017},
+  doi        = {10.7554/eLife.23763},
+  readstatus = {full}
+}
+
+@article{collins2013,
+  author     = {Collins, Anne G. E. and Frank, Michael J.},
+  title      = {Cognitive Control Over Learning: Creating, Clustering, and Generalizing Task-Set Structure},
+  journal    = {Psychological Review},
+  volume     = {120},
+  number     = {1},
+  pages      = {190--229},
+  year       = {2013},
+  doi        = {10.1037/a0030852},
+  readstatus = {full}
+}
+
+@article{heald2021,
+  author     = {Heald, James B. and Lengyel, M{\'a}t{\'e} and Wolpert, Daniel M.},
+  title      = {Contextual Inference Underlies the Learning of Sensorimotor Repertoires},
+  journal    = {Nature},
+  volume     = {600},
+  number     = {7889},
+  pages      = {489--493},
+  year       = {2021},
+  doi        = {10.1038/s41586-021-04129-3},
+  readstatus = {full}
+}
+
+@article{carpenter1987,
+  author     = {Carpenter, Gail A. and Grossberg, Stephen},
+  title      = {A Massively Parallel Architecture for a Self-Organizing Neural Pattern Recognition Machine},
+  journal    = {Computer Vision, Graphics, and Image Processing},
+  volume     = {37},
+  number     = {1},
+  pages      = {54--115},
+  year       = {1987},
+  doi        = {10.1016/S0734-189X(87)80014-2},
+  readstatus = {partial},
+  verifynote = {Read Abstract and Sections 1--2 from full PDF; full ART family surveyed in Brito da Silva et al. (2019).}
+}
+
+@article{tan2008,
+  author     = {Tan, Ah-Hwee and Lu, Ning and Xiao, Dan},
+  title      = {Integrating Temporal Difference Methods and Self-Organizing Neural Networks for Reinforcement Learning With Delayed Evaluative Feedback},
+  journal    = {IEEE Transactions on Neural Networks},
+  volume     = {19},
+  number     = {2},
+  pages      = {230--244},
+  year       = {2008},
+  doi        = {10.1109/TNN.2007.905839},
+  readstatus = {abstract},
+  verifynote = {TD-FALCON reference; architecture and limits also reviewed in full-text Brito da Silva et al. (2019).}
+}
+
+@article{britodasilva2019,
+  author     = {Brito da Silva, Leonardo Enzo and Elnabarawy, Islam and Wunsch, Donald C.},
+  title      = {A Survey of Adaptive Resonance Theory Neural Network Models for Engineering Applications},
+  journal    = {Neural Networks},
+  volume     = {120},
+  pages      = {167--203},
+  year       = {2019},
+  doi        = {10.1016/j.neunet.2019.09.012},
+  readstatus = {full}
+}
+
+@article{rosman2016,
+  author     = {Rosman, Benjamin and Hawasly, Majd and Ramamoorthy, Subramanian},
+  title      = {Bayesian Policy Reuse},
+  journal    = {Machine Learning},
+  volume     = {104},
+  number     = {1},
+  pages      = {99--127},
+  year       = {2016},
+  doi        = {10.1007/s10994-016-5547-y},
+  readstatus = {full}
+}
+
+% --- Track 5: Integrated non-stationary RL, continual RL & robot damage recovery ---
+
+@inproceedings{dasilva2006,
+  author     = {da Silva, Bruno C. and Basso, Eduardo W. and Bazzan, Ana L. C. and Engel, Paulo M.},
+  title      = {Dealing with Non-Stationary Environments Using Context Detection},
+  booktitle  = {Proceedings of the 23rd International Conference on Machine Learning (ICML)},
+  pages      = {217--224},
+  year       = {2006},
+  doi        = {10.1145/1143844.1143872},
+  readstatus = {full}
+}
+
+@article{padakandla2020,
+  author     = {Padakandla, Sindhu and K. J., Prabuchandran and Bhatnagar, Shalabh},
+  title      = {Reinforcement Learning Algorithm for Non-Stationary Environments},
+  journal    = {Applied Intelligence},
+  volume     = {50},
+  number     = {11},
+  pages      = {3590--3606},
+  year       = {2020},
+  doi        = {10.1007/s10489-020-01758-5},
+  readstatus = {full},
+  verifynote = {Read full arXiv:1905.03970v4 manuscript; journal metadata verified via doi.org CSL-JSON.}
+}
+
+@inproceedings{alegre2021,
+  author     = {Alegre, Lucas N. and Bazzan, Ana L. C. and da Silva, Bruno C.},
+  title      = {Minimum-Delay Adaptation in Non-Stationary Reinforcement Learning via Online High-Confidence Change-Point Detection},
+  booktitle  = {Proceedings of the 20th International Conference on Autonomous Agents and Multiagent Systems (AAMAS)},
+  pages      = {97--105},
+  year       = {2021},
+  doi        = {10.48550/arXiv.2105.09452},
+  readstatus = {full}
+}
+
+@inproceedings{nagabandi2019,
+  author     = {Nagabandi, Anusha and Finn, Chelsea and Levine, Sergey},
+  title      = {Deep Online Learning via Meta-Learning: Continual Adaptation for Model-Based {RL}},
+  booktitle  = {International Conference on Learning Representations (ICLR)},
+  year       = {2019},
+  doi        = {10.48550/arXiv.1812.07671},
+  readstatus = {full}
+}
+
+@misc{vicco2026,
+  author       = {Vicco Zarate, Blas Eugenio and Vicco, Miguel Hern{\'a}n},
+  title        = {Mitigating Catastrophic Forgetting with Physics-Indexed Specialist Memory: The Evolutionary Neuroplastic Agent},
+  year         = {2026},
+  howpublished = {arXiv:2611.21598v2},
+  doi          = {10.48550/arXiv.2611.21598},
+  readstatus   = {full}
+}
+
+@article{chatzilygeroudis2018,
+  author     = {Chatzilygeroudis, Konstantinos and Vassiliades, Vassilis and Mouret, Jean-Baptiste},
+  title      = {Reset-Free Trial-and-Error Learning for Robot Damage Recovery},
+  journal    = {Robotics and Autonomous Systems},
+  volume     = {100},
+  pages      = {236--250},
+  year       = {2018},
+  doi        = {10.1016/j.robot.2017.11.010},
+  readstatus = {full}
+}
+
+@article{kaushik2020,
+  author     = {Kaushik, Rituraj and Desreumaux, Pierre and Mouret, Jean-Baptiste},
+  title      = {Adaptive Prior Selection for Repertoire-Based Online Adaptation in Robotics},
+  journal    = {Frontiers in Robotics and AI},
+  volume     = {6},
+  pages      = {151},
+  year       = {2020},
+  doi        = {10.3389/frobt.2019.00151},
+  readstatus = {full}
+}
+
+@article{khetarpal2022,
+  author     = {Khetarpal, Khimya and Riemer, Matthew and Rish, Irina and Precup, Doina},
+  title      = {Towards Continual Reinforcement Learning: A Review and Perspectives},
+  journal    = {Journal of Artificial Intelligence Research},
+  volume     = {75},
+  pages      = {1401--1476},
+  year       = {2022},
+  doi        = {10.1613/jair.1.13673},
+  readstatus = {full}
+}
+
+% --- Track 6: Dynamical systems theory, ultrastability & chaotic escape ---
+
+@book{ashby1960,
+  author     = {Ashby, W. Ross},
+  title      = {Design for a Brain: The Origin of Adaptive Behaviour},
+  edition    = {2nd},
+  publisher  = {Chapman \& Hall},
+  address    = {London},
+  year       = {1960},
+  doi        = {10.1007/978-94-015-1320-3},
+  readstatus = {abstract},
+  verifynote = {Foundational ultrastability book (Springer digital reprint DOI verified); mechanism also reviewed in full-text Di Paolo (2000).}
+}
+
+@article{hkb1985,
+  author     = {Haken, Hermann and Kelso, J. A. Scott and Bunz, H.},
+  title      = {A Theoretical Model of Phase Transitions in Human Hand Movements},
+  journal    = {Biological Cybernetics},
+  volume     = {51},
+  number     = {5},
+  pages      = {347--356},
+  year       = {1985},
+  doi        = {10.1007/BF00336922},
+  readstatus = {abstract},
+  verifynote = {HKB potential-landscape bifurcation model; equations and empirical tests read in full in Kelso (2010).}
+}
+
+@article{beer1995,
+  author     = {Beer, Randall D.},
+  title      = {A Dynamical Systems Perspective on Agent--Environment Interaction},
+  journal    = {Artificial Intelligence},
+  volume     = {72},
+  number     = {1--2},
+  pages      = {173--215},
+  year       = {1995},
+  doi        = {10.1016/0004-3702(94)00005-L},
+  readstatus = {abstract},
+  verifynote = {Foundational coupled agent--environment dynamical systems formulation; metadata verified via doi.org CSL-JSON.}
+}
+
+@inproceedings{dipaolo2000,
+  author     = {Di Paolo, Ezequiel A.},
+  title      = {Homeostatic Adaptation to Inversion of the Visual Field and Other Sensorimotor Disruptions},
+  booktitle  = {From Animals to Animats 6: Proceedings of the Sixth International Conference on Simulation of Adaptive Behavior (SAB)},
+  pages      = {440--449},
+  publisher  = {MIT Press},
+  year       = {2000},
+  url        = {https://ezequieldipaolo.net/wp-content/uploads/2011/10/homeostatic_adaptation_2000.pdf},
+  readstatus = {full}
+}
+
+@article{steingrube2010,
+  author     = {Steingrube, Silke and Timme, Marc and W{\"o}rg{\"o}tter, Florentin and Manoonpong, Poramate},
+  title      = {Self-Organized Adaptation of a Simple Neural Circuit Enables Complex Robot Behaviour},
+  journal    = {Nature Physics},
+  volume     = {6},
+  number     = {3},
+  pages      = {224--230},
+  year       = {2010},
+  doi        = {10.1038/nphys1508},
+  readstatus = {full}
+}
+
+@article{kelso2010,
+  author     = {Kelso, J. A. Scott},
+  title      = {Instabilities and Phase Transitions in Human Brain and Behavior},
+  journal    = {Frontiers in Human Neuroscience},
+  volume     = {4},
+  pages      = {23},
+  year       = {2010},
+  doi        = {10.3389/fnhum.2010.00023},
+  readstatus = {full}
+}
+
+@article{shim2012,
+  author     = {Shim, Yoonsik and Husbands, Phil},
+  title      = {Chaotic Exploration and Learning of Locomotion Behaviors},
+  journal    = {Neural Computation},
+  volume     = {24},
+  number     = {8},
+  pages      = {2185--2222},
+  year       = {2012},
+  doi        = {10.1162/NECO_a_00313},
+  readstatus = {abstract},
+  verifynote = {Adaptive bifurcation origin; full follow-up architecture read in Shim and Husbands (2015).}
+}
+
+@article{shim2015,
+  author     = {Shim, Yoonsik and Husbands, Phil},
+  title      = {Incremental Embodied Chaotic Exploration of Self-Organized Motor Behaviors with Proprioceptor Adaptation},
+  journal    = {Frontiers in Robotics and AI},
+  volume     = {2},
+  pages      = {7},
+  year       = {2015},
+  doi        = {10.3389/frobt.2015.00007},
+  readstatus = {full}
+}
+
+@article{tsuda2013,
+  author     = {Tsuda, Ichiro},
+  title      = {Chaotic Itinerancy},
+  journal    = {Scholarpedia},
+  volume     = {8},
+  number     = {1},
+  pages      = {4459},
+  year       = {2013},
+  doi        = {10.4249/scholarpedia.4459},
+  readstatus = {full}
+}
