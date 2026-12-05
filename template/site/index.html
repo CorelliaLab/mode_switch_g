@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Tab title = page title + its question subtitle. -->
+<title>TODO Short Catchy Title: TODO the question, in plain words?</title>
+<meta name="description" content="An interactive paper: TODO one sentence on what is tested and how.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<!-- Used by tools/page_to_md.py to build PERSPECTIVE.md (the text version for agents). -->
+<meta name="op:site" content="https://TODO-org.github.io/TODO-repo/">
+<meta name="op:repo" content="https://github.com/TODO-org/TODO-repo">
+<link rel="stylesheet" href="style.css">
+<script src="lib/theme.js"></script>
+</head>
+<body>
+<nav id="toc" aria-label="Contents"></nav>
+<main>
+
+<!-- ===== Title block. id="top": the first ☰ entry ("In short") scrolls here. ===== -->
+<header class="title" id="top">
+  <h1>TODO Short Catchy Title</h1>
+  <p class="sub">TODO The question, in plain words, that tells a stranger why to care?</p>
+  <p class="sub2">An interactive paper with live simulations</p>
+  <div class="meta">Von Simmons with Claude · TODO Month D, YYYY · <a href="https://github.com/TODO-org/TODO-repo">code</a> · <a href="https://github.com/TODO-org/TODO-repo/issues">questions: open an issue</a></div>
+  <div class="status">TODO one-line status, updated with every verdict (e.g. "3 of 4 tests run · no whiff yet")</div>
+</header>
+
+<div class="abstract">
+<b>IN SHORT.</b> TODO 4–6 plain sentences: the idea, where it comes from, how it was tested, what came out, and the lead. Give technical terms in brackets after the plain words, e.g. "keep learning while they work (online learning, or plasticity)". End with: Every section below can be read on its own; use the ☰ menu (top right) to jump, and the ▶ entries to go straight to a simulation.
+</div>
+
+<div class="cell takeaways" id="takeaways"><span class="tag">Key takeaways</span>
+<ul>
+<li><b>TODO bold one-line finding.</b> One or two plain sentences, with a link to the stage that shows it.</li>
+<li><b>TODO.</b> Negative results get a bullet too.</li>
+</ul>
+<p class="note">The full discussion is in <a href="#learned">What we learned</a>, near the end of the page.</p></div>
+
+<h2 id="design">The design at a glance</h2>
+<p>TODO one or two sentences on how to read the diagram.</p>
+<figure id="fig-design">
+<div class="diagram-wrap">
+<svg viewBox="0 0 760 200" class="fig diag" role="img" aria-label="TODO describe the diagram in one sentence">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahd"/></marker></defs>
+<!-- Blocks colored by ROLE (classes slow / fast / mem / gate / world), every arrow labeled with the signal it carries,
+     each block tagged with the stage that tests it (class tag-s). Add a key below. -->
+<g class="sig" marker-end="url(#ah)"><path d="M290,100 H468"/></g>
+<g class="blk fast"><rect x="100" y="70" width="190" height="60" rx="8"/></g>
+<text x="195" y="96" class="bt" text-anchor="middle">TODO part A</text><text x="195" y="116" class="bs" text-anchor="middle">what it does</text>
+<g class="blk world"><rect x="470" y="70" width="190" height="60" rx="8"/></g>
+<text x="565" y="96" class="bt" text-anchor="middle">TODO part B</text><text x="565" y="116" class="bs" text-anchor="middle">what it does</text>
+<text x="300" y="92" class="lab">TODO signal</text>
+<text x="100" y="62" class="tag-s">Stage 1</text>
+</svg>
+</div>
+<div class="sim-key diag-key"><b>Key</b>
+<span><i class="sw fast"></i>TODO role</span>
+<span><i class="sw world"></i>outside the agent</span>
+</div>
+<!-- md-only: hidden on the page, kept in PERSPECTIVE.md. Describe the diagram in words: every block, every arrow. -->
+<div class="md-only"><p><b>The diagram in words.</b> TODO every block and every labeled signal, in plain sentences.</p></div>
+<figcaption><b>Figure 0.</b> TODO how to read it, and how it compares with the standard design in the field.</figcaption>
+</figure>
+
+<div class="cell"><span class="tag">Words used on this page</span>
+<ul>
+<li><b>Whiff</b>: weak but real evidence that an idea helps. Before each test we wrote down exactly what result would count as a whiff.</li>
+<li><b>Kill</b>: a result, also written down in advance, that rules an idea out in that world (as in "kill criterion").</li>
+<li><b>Seed</b>: one random version of a world. Each result averages 30 seeds; numbers in [brackets] are 95% ranges, and a difference counts only if its range excludes zero.</li>
+<li><b>TODO</b>: every other term the page uses, in plain words, the first time it matters.</li>
+</ul></div>
+
+<h2 id="answer">The short answer</h2>
+<div class="cell"><span class="tag">Where the idea stands (TODO date)</span>
+<p><b>TODO the verdict in one line.</b></p></div>
+<div class="table-wrap"><table>
+<tr><th>Stage</th><th>Question</th><th>Answer</th></tr>
+<tr><td><a href="#stage1">1</a></td><td>TODO</td><td>TODO (Pass / Kill / Not run)</td></tr>
+</table></div>
+
+<h2 id="question">The idea being tested</h2>
+<p>TODO the idea in plain words; one equation at most, with every symbol explained in a note below it.</p>
+
+<h2 id="rules">How we tested it</h2>
+<p>TODO pre-registration, seeds, tuning budget, what the toy world can and cannot show.</p>
+
+<h2 id="plan">The tests</h2>
+
+<h3 id="stage1">Stage 1 · TODO a plain title</h3>
+<div class="cell"><span class="tag">In one paragraph</span><b>Question:</b> TODO. <b>Answer:</b> pending. The rules below were written down before any code.</div>
+<p>TODO why this test, in plain words.</p>
+<!-- data-src: the sim's source files, listed in PERSPECTIVE.md -->
+<div class="sim" id="sim-demo" data-src="sims/demo.js sims/demo_model.js"></div>
+<p class="sim-caption"><b>Sim 1. TODO short sim title.</b> Left: TODO. Right: TODO.</p>
+<div class="cell"><span class="tag">Things to try</span>
+<ol>
+<li><b>TODO a bold instruction.</b> What to do, and what you will see.</li>
+</ol></div>
+<details class="more"><summary>Stage 1 details: what was written down in advance</summary>
+<div class="cell box-whiff"><span class="tag">Whiff (or pass), pre-registered</span>TODO exact rule.</div>
+<div class="cell box-kill"><span class="tag">Kill, pre-registered</span>TODO exact rule.</div>
+</details>
+<details class="more"><summary>Stage 1 results: the numbers</summary>
+<p class="note">Code frozen in the commit "TODO". Runner: <code>tools/TODO.js</code>; raw numbers in <code>site/data/TODO.json</code>.</p>
+<div class="table-wrap"><table><tr><th>Arm</th><th>TODO measure</th></tr><tr><td>TODO</td><td>TODO <span class="ci">[lo, hi]</span></td></tr></table></div>
+</details>
+
+<h2 id="learned">What we learned</h2>
+<p class="note">This is a discussion, not a final verdict. It says what the evidence on this page supports and how strongly.</p>
+<h3 id="learned-set-out">What we set out to test</h3><p>TODO</p>
+<h3 id="learned-held">What held up</h3><p>TODO</p>
+<h3 id="learned-failed">What did not hold up</h3><p>TODO</p>
+<h3 id="learned-why">Why</h3><p>TODO</p>
+<h3 id="learned-means">What it suggests</h3><p>TODO</p>
+<h3 id="learned-limits">How far to trust this</h3><p>TODO</p>
+
+<h2 id="verdicts">What would come next</h2>
+<p>TODO numbered open questions, none run or approved.</p>
+
+<h2 id="references">References</h2>
+<div class="refs"><ol>
+<li id="ref-TODO">TODO Authors. Title. <em>Venue</em>, year. <a href="https://doi.org/TODO">doi:TODO</a> <span class="rs">[how we read it: full / partial / abstract / memory]</span></li>
+</ol></div>
+
+<footer>Von Simmons (independent researcher) with Claude TODO model (Anthropic), AI collaborator: TODO role, TODO reasoning effort. Perspective, TODO Month D, YYYY. Code MIT; text and figures CC BY 4.0. Simulations are plain JavaScript in <code>site/sims/</code>; every run is seeded and repeatable. Text version for agents and readers without a browser: <a href="https://github.com/TODO-org/TODO-repo/blob/main/PERSPECTIVE.md">PERSPECTIVE.md</a>. Format: <a href="https://github.com/CorelliaLab/five_fields/blob/main/OPEN_PERSPECTIVE_TEMPLATE.md">Open Perspective, interactive</a>.</footer>
+</main>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="lib/nb.js"></script>
+<script src="lib/toc.js"></script>
+<script src="sims/demo_model.js"></script>
+<script src="sims/demo.js"></script>
+<script>
+  addEventListener('load', () => window.renderMathInElement && renderMathInElement(document.body, {
+    delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }] }));
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+name: Check the text version is current
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PERSPECTIVE.md matches site/index.html
+        run: python3 tools/page_to_md.py --check
